@@ -1,0 +1,17 @@
+# 絶対空眼Tokaihub ESP
+
+> Thư viện ESP một file cho executor Roblox, dùng Drawing và Highlight. Có box (Full, Corner, 3D), head dot, thanh máu, tên, khoảng cách, tracer, mũi tên ngoài màn hình, skeleton, chams, listener tự thêm object, và hook để chỉnh theo từng game. Phiên bản 0.9.1. Chưa chạy thử trong Roblox runtime.
+
+## Đọc trước
+
+- [README](README.md): cài đặt, dùng nhanh, danh sách tính năng.
+- [Tài liệu đầy đủ](llms-full.txt): toàn bộ config, hook, API, opts và thứ tự vẽ.
+
+## Mã nguồn
+
+- [Tokaihub_ESP.lua](Tokaihub_ESP.lua): thư viện chính, một file.
+- [Tokaihub_ESP_Example.lua](Tokaihub_ESP_Example.lua): ví dụ dùng.
+
+## Lịch sử
+
+- [CHANGELOG](CHANGELOG.md): thay đổi từng phiên bản.
