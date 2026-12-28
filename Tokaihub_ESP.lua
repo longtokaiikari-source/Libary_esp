@@ -35,11 +35,12 @@ local UPDATE_MODES = { RenderStepped = true, Heartbeat = true, Stepped = true }
 
 local Tokai = {}
 Tokai.Name = "絶対空眼Tokaihub"
-Tokai.Version = "0.9.1"
+Tokai.Version = "0.10.0"
 Tokai.Enabled = true
 Tokai.Destroyed = false
 Tokai.UpdateMode = "RenderStepped"
 Tokai.Quiet = false
+Tokai.ConfigPrefix = "TokaiESP_"
 
 Tokai.Config = {
 	MaxDistance = 2000,
@@ -76,6 +77,7 @@ Tokai.Config = {
 	CornerRatio = 0.2,
 	Box3D = false,
 
+	WidthBoundary = 1.5,
 	HeadDot = false,
 	HeadDotFilled = false,
 	HeadDotSides = 30,
@@ -1013,6 +1015,14 @@ local function drawTarget(t, cam, info)
 	local cf, size = boundsOf(t, info.root, t.model, cam)
 	local pts = cf and cornerPoints(cf, size, cam) or nil
 	local minX, minY, maxX, maxY = rectFrom(pts)
+	if minX ~= nil and t.player and opt(t, "WidthBoundary") > 0 then
+		local need = (maxY - minY) / opt(t, "WidthBoundary")
+		if need > maxX - minX then
+			local midX = (minX + maxX) * 0.5
+			minX = midX - need * 0.5
+			maxX = midX + need * 0.5
+		end
+	end
 	local inView = minX ~= nil and maxX >= 0 and maxY >= 0 and minX <= vp.X and minY <= vp.Y
 	info.inView = inView
 	info.rect = inView and { minX = minX, minY = minY, maxX = maxX, maxY = maxY } or nil
@@ -1350,7 +1360,7 @@ function Tokai:SaveConfig(name)
 	if type(writefile) ~= "function" then
 		return false, "executor không có writefile"
 	end
-	local ok, err = pcall(writefile, "TokaiESP_" .. tostring(name) .. ".json", self:Export())
+	local ok, err = pcall(writefile, self.ConfigPrefix .. tostring(name) .. ".json", self:Export())
 	return ok, err
 end
 
@@ -1358,7 +1368,7 @@ function Tokai:LoadConfig(name)
 	if type(readfile) ~= "function" then
 		return false, "executor không có readfile"
 	end
-	local ok, data = pcall(readfile, "TokaiESP_" .. tostring(name) .. ".json")
+	local ok, data = pcall(readfile, self.ConfigPrefix .. tostring(name) .. ".json")
 	if not ok then
 		return false, "không đọc được file"
 	end

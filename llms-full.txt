@@ -1,277 +1,923 @@
-# 絶対空眼Tokaihub ESP - tài liệu đầy đủ
 
-> Thư viện ESP một file cho executor Roblox (Drawing + Highlight). Tài liệu này liệt kê toàn bộ config, hook, API và opts. Phiên bản 0.9.1. Chưa chạy thử trong Roblox runtime.
+# Tài liệu Tokaihub ESP
+
+Thư viện ESP một file cho executor Roblox. Phiên bản 0.10.0.
+
+Đọc theo thứ tự này nếu lần đầu dùng:
+
+1. [Bắt đầu](docs/getting-started.md): yêu cầu, cách nạp, ESP đầu tiên.
+2. [Config](docs/config.md): mọi key trong `ESP.Config`, mặc định và ý nghĩa.
+3. [Ví dụ](docs/examples.md): các đoạn code theo từng việc.
+4. [API](docs/api.md) và [Hook](docs/hooks.md): các hàm và điểm móc để chỉnh theo game.
+5. [Cách hoạt động](docs/how-it-works.md) và [FAQ](docs/faq.md): khi cần hiểu sâu hoặc khi gặp lỗi.
+
+| Trang | Nội dung |
+|---|---|
+| [getting-started.md](docs/getting-started.md) | Yêu cầu, nạp thư viện, ESP đầu tiên, bật tắt và dọn |
+| [config.md](docs/config.md) | 106 key của `ESP.Config` theo nhóm |
+| [api.md](docs/api.md) | Hàm, opts của Add, AddListener và AddEntities, các field |
+| [hooks.md](docs/hooks.md) | 18 hook và callback theo từng mục |
+| [examples.md](docs/examples.md) | 11 ví dụ có thể chép dùng |
+| [how-it-works.md](docs/how-it-works.md) | Vòng lặp, thứ tự vẽ, hệ tọa độ, đơn vị, bộ nhớ |
+| [faq.md](docs/faq.md) | Lỗi thường gặp và cách xử lý |
+
+
+---
+
+
+# Bắt đầu
 
 ## Yêu cầu
 
 - Executor có `Drawing` (Square, Line, Triangle, Circle, Text) và `Highlight`.
-- Không bắt buộc: `gethui`, `getgenv` (chống chạy trùng), `writefile`, `readfile` (lưu và tải config).
+- Không bắt buộc:
+  - `gethui`: đặt chams vào chỗ ẩn. Không có thì dùng CoreGui.
+  - `getgenv`: chống chạy trùng. Không có thì dùng `_G`.
+  - `writefile` và `readfile`: lưu và tải config.
+  - `HttpGet`: nạp thư viện trực tiếp từ GitHub.
 
-## Dùng nhanh
+## Nạp thư viện
+
+Cách 1, từ file local (đặt `Tokaihub_ESP.lua` trong thư mục workspace của executor):
+
+```lua
+local ESP = loadstring(readfile("Tokaihub_ESP.lua"))()
+```
+
+Cách 2, nạp trực tiếp từ GitHub:
+
+```lua
+local ESP = loadstring(game:HttpGet("https://raw.githubusercontent.com/longtokaiikari-source/Libary_esp/main/Tokaihub_ESP.lua"))()
+```
+
+Link trên giả định repo nằm nhánh `main`, file ở thư mục gốc. Nếu khác, sửa lại đường dẫn. Một số executor chặn `HttpGet`, khi đó dùng cách 1.
+
+## ESP đầu tiên
 
 ```lua
 local ESP = loadstring(readfile("Tokaihub_ESP.lua"))()
 
-ESP.Config.HeadDot = true
-ESP.Config.BoxStyle = "Corner"
-ESP:Add(workspace.Dummy, { Name = "Dummy", Color = Color3.fromRGB(255, 200, 0) })
+ESP.Config.Box = true
+ESP.Config.Name = true
+ESP.Config.Distance = true
+ESP.Config.HealthBar = true
 ```
 
-Xem thêm `Tokaihub_ESP_Example.lua`.
+Player được thêm tự động, không cần gọi `Add`. Đổi `ESP.Config` có hiệu lực ngay ở frame kế tiếp.
 
-## Tính năng
+## Thêm object
 
-- Player tự động được thêm. Object thêm bằng `Add` hoặc `AddListener`.
-- Box: Full, Corner, 3D. Viền đen, tô nền.
-- Head dot: vòng tròn ở đầu, bán kính theo chiều cao đầu.
-- Thanh máu ở 4 phía, chữ máu có đuôi, thanh armor.
-- Tên (DisplayName, cắt, resize theo khoảng cách, kèm máu), khoảng cách (m hoặc st), tốc độ, weapon, dòng phụ `Addition`, label template.
-- Tracer từ 5 gốc (Bottom, Middle, Center, Top, Mouse), có viền.
-- Mũi tên khi mục ra ngoài màn hình, có tên và độ mờ chỉnh được.
-- Skeleton (Motor6D hoặc hook `GetBones`), chỉnh độ trong suốt.
-- Chams bằng Highlight, fill đổi theo máu tuỳ chọn.
-- Fade theo khoảng cách, chữ đậm, viền chữ.
-- Cầu vồng cho tất cả hoặc riêng box, tracer, chữ, fill chams.
-- Snapline (đường tới giữa thân), màu riêng cho chữ khoảng cách và chữ máu.
-- Màu và độ dày xương riêng. Khung 3D bằng `BoxStyle = "ThreeD"`.
-- Màu nền box tách khỏi viền, và độ trong suốt từng phần (box, tracer, chữ, head dot, thanh máu).
-- `RefreshRate` tính bằng giây, `SetUpdateMode` để đổi RenderStepped, Heartbeat, Stepped.
-- `Quiet` để tắt warn, lỗi vẫn gửi qua `OnError`.
-- `PartsOnly` ẩn player, chỉ vẽ object. `AddEntities` tự thêm NPC và mọi model có Humanoid. `Clear` gỡ mọi mục.
-- Viền chung đổi được bằng `OutlineColor`, và có thể bật `RainbowOutline`. Cầu vồng riêng cho head dot, xương và nền box.
-- Quad box (`BoxStyle = "Quad"`): hộp 3D có mặt tô nền. Quad chams (`ChamsStyle = "Quad"`): vẽ từng part của model bằng hộp, kiểu chams R6 và R15 của Exunys.
-- Throttle: chỉ vẽ mỗi 2 đến 4 frame.
-- Priority, setting riêng từng mục, nhóm bật tắt, `IsEnabled` theo từng mục.
-- Export, Import, SaveConfig, LoadConfig.
-- 18 hook để chỉnh theo game.
+```lua
+ESP:Add(workspace.Dummy, {
+    Name = "Dummy",
+    Color = Color3.fromRGB(255, 200, 0),
+})
+```
 
-## Hook
+Muốn tự thêm một nhóm object, dùng `AddListener` hoặc `AddEntities`. Xem [API](docs/api.md).
 
-Gán hàm lên `ESP`, ví dụ `ESP.GetHealth = function(model) ... end`. Hook lỗi chỉ báo một lần và không làm dừng vòng vẽ.
+## Bật, tắt và dọn
 
-| Hook | Gọi khi | Tham số | Trả về | Ghi chú |
-|---|---|---|---|---|
-| `Filter` | mỗi frame, với từng mục | `(model, player)` | `false` để ẩn mục | player là nil với object |
-| `GetCharacter` | mỗi frame, với player | `(player)` | Model hoặc nil | mặc định là `player.Character` |
-| `GetRoot` | khi chọn root | `(model)` | BasePart hoặc nil | sau `PrimaryPart` chỉ định, trước HumanoidRootPart |
-| `GetBounds` | khi tính box | `(model)` | `CFrame, Vector3` hoặc nil | dùng khi bounding box của model sai |
-| `GetBones` | khi quét xương | `(model)` | `{ {BasePart, BasePart}, ... }` hoặc nil | mặc định là các Motor6D |
-| `GetHealth` | mỗi frame | `(model)` | `hp, maxhp` | mặc định là Humanoid, không có thì 100/100 |
-| `GetWeapon` | khi cần tên weapon | `(model)` | string hoặc nil | mặc định là Tool đang cầm |
-| `GetArmor` | khi ArmorBar bật | `(model)` | `value, max` hoặc nil | mặc định đọc attribute hoặc NumberValue `Armor` |
-| `GetColor` | khi chọn màu | `(model, player)` | Color3 hoặc nil | đứng sau màu riêng của mục |
-| `FormatName` | khi vẽ tên | `(model, player, name)` | string hoặc nil | đổi chữ hiển thị |
-| `FormatDistance` | khi vẽ khoảng cách | `(studs)` | string hoặc nil | đổi cách hiện khoảng cách |
-| `GetLocalRoot` | mỗi frame | `()` | BasePart, Vector3 hoặc nil | gốc để tính khoảng cách; mặc định là HRP của mình |
-| `OnTargetAdded` | sau khi Add thành công | `(instance)` | - |  |
-| `OnTargetRemoved` | khi mục bị gỡ | `(key)` | - | key là Player hoặc instance |
-| `OnFrameBegin` | đầu mỗi frame | `(cam)` | - | chạy cả khi ESP tắt |
-| `OnFrameEnd` | cuối mỗi frame | `(cam)` | - | chạy cả khi ESP tắt; dùng cùng `NewDrawing` |
-| `OnTargetDrawn` | sau khi vẽ một mục | `(key, cam, info)` | - | `info` có `inView` và `rect` |
-| `OnError` | khi hook hoặc vẽ lỗi | `(message)` | - | không gán thì warn một lần |
+```lua
+ESP:Enable(false)
+ESP:Enable(true)
+ESP:Destroy()
+```
 
-Callback riêng của từng mục (truyền trong opts): `IsEnabled(model)`, `ColorDynamic(model)`, `PrimaryPart(model)`, `Addition(model)`, và `OnAdded(instance)` của AddListener.
+- `Enable(false)` ẩn mọi thứ nhưng giữ các mục, bật lại là hiện lại.
+- `Destroy()` dừng hẳn, gỡ mọi mục và drawing.
 
-## API
+Nạp lại thư viện khi nó đang chạy: bản cũ được `Destroy` tự động, không cần dọn tay.
 
-| Hàm | Tác dụng |
+## Bước tiếp theo
+
+- Chỉnh giao diện: [Config](docs/config.md)
+- Xem đoạn code mẫu: [Ví dụ](docs/examples.md)
+- Gặp lỗi: [FAQ](docs/faq.md)
+
+
+---
+
+
+# Config
+
+Mọi giá trị nằm trong `ESP.Config`. Đổi bằng cách gán trực tiếp, có hiệu lực ở frame kế tiếp.
+
+```lua
+ESP.Config.BoxStyle = "Quad"
+ESP.Config.ChamsStyle = "Quad"
+```
+
+Config dùng chung cho mọi mục. Muốn đổi riêng một mục, truyền `Settings` lúc `Add`, hoặc gọi `ESP:SetSettings(key, settings)`.
+
+Thứ tự đè, từ cao xuống thấp:
+
+1. `Settings` của mục.
+2. `ESP.Priority`, nếu mục đã được `ESP:SetPriority`.
+3. `ESP.Config`.
+
+## Quy ước đơn vị và độ đặc
+
+- Khoảng cách: stud. Hiện mét khi `Meters = true`, 1 stud = 0.28 m.
+- Kích thước chữ, viền, cạnh, khoảng cách: px.
+- Độ đặc kiểu Drawing (các key `...Transparency` và `...Opacity`): 1 là đặc, 0 là ẩn.
+- Độ trong suốt kiểu Highlight (`ChamsFillTransparency` và `ChamsOutlineTransparency`): 0 là đặc, 1 là trong suốt. Đây là hai key dùng kiểu này.
+- Với `ChamsStyle = "Quad"`, hai key Highlight vẫn được đọc theo kiểu Highlight, thư viện tự đổi sang độ đặc khi vẽ.
+
+## Các nhóm
+
+
+### Mục tiêu
+
+| Key | Mặc định | Ý nghĩa |
+|---|---|---|
+| `MaxDistance` | `2000` | Khoảng cách tối đa để vẽ player, tính bằng stud. |
+| `ObjectMaxDistance` | `1000` | Khoảng cách tối đa để vẽ object không phải player, tính bằng stud. |
+| `PartsOnly` | `false` | Ẩn toàn bộ player, chỉ vẽ object. |
+| `NearestLimit` | `0` | Chỉ vẽ N mục gần nhất. 0 là không giới hạn. |
+| `ShowDead` | `false` | Vẽ cả mục đã chết (máu <= 0). |
+| `Color` | `Color3.fromRGB(255, 80, 80)` | Màu mặc định của mục. |
+| `Rainbow` | `false` | Cầu vồng cho mọi phần. |
+| `RainbowBox` | `false` | Cầu vồng riêng cho box. |
+| `RainbowTracer` | `false` | Cầu vồng riêng cho tracer. |
+| `RainbowText` | `false` | Cầu vồng riêng cho chữ. |
+| `RainbowChams` | `false` | Cầu vồng cho fill chams. |
+| `RainbowSpeed` | `0.25` | Số vòng màu cầu vồng mỗi giây. |
+| `RainbowOutline` | `false` | Viền chung đổi màu cầu vồng. |
+| `RainbowHeadDot` | `false` | Head dot đổi màu cầu vồng. |
+| `RainbowSkeleton` | `false` | Xương đổi màu cầu vồng. |
+| `HighlightColor` | `Color3.fromRGB(255, 255, 0)` | Màu của mục đang được ESP:Highlight focus. |
+| `MaxBoxSize` | `Vector3.new(15, 15, 15)` | Kẹp kích thước box (stud) khi model quá lớn. Là Vector3. |
+| `Throttle` | `false` | Bật thì chỉ vẽ ở một số frame, theo ThrottleStep. |
+| `ThrottleStep` | `2` | Khi Throttle bật, vẽ mỗi N frame. Giá trị được kẹp trong 2 đến 4. |
+| `RefreshRate` | `0` | Số giây tối thiểu giữa hai lần vẽ. 0 là vẽ mỗi frame. |
+
+### Box
+
+| Key | Mặc định | Ý nghĩa |
+|---|---|---|
+| `Box` | `true` | Bật box. Áp dụng cho Full, Corner và Quad. |
+| `BoxStyle` | `"Full"` | Kiểu box: Full (khung đầy), Corner (4 góc), ThreeD (khung 3D), Quad (hộp 3D có mặt). |
+| `BoxOutline` | `true` | Vẽ viền đen quanh box. |
+| `BoxOutlineSize` | `1` | Viền đen dày thêm bao nhiêu px so với Thickness. |
+| `BoxTransparency` | `1` | Độ đặc của box, kiểu Drawing: 1 là đặc, 0 là ẩn. |
+| `BoxFill` | `false` | Tô nền box. |
+| `BoxFillTransparency` | `0.5` | Độ đặc của nền box, kiểu Drawing: 1 là đặc. |
+| `BoxFillColor` | `Color3.fromRGB(255, 255, 255)` | Màu nền box khi BoxFillSameColor là false. |
+| `BoxFillSameColor` | `true` | Nền box dùng cùng màu với viền. |
+| `BoxFillRainbow` | `false` | Nền box đổi màu cầu vồng. |
+| `CornerRatio` | `0.2` | Độ dài góc của BoxStyle Corner, theo tỉ lệ cạnh box. |
+| `Box3D` | `false` | Vẽ thêm khung 3D gồm 12 cạnh. |
+| `WidthBoundary` | `1.5` | Với player, chiều rộng box không nhỏ hơn chiều cao chia cho giá trị này. Giá trị nhỏ hơn thì box rộng hơn. 0 là tắt. |
+
+### Head dot
+
+| Key | Mặc định | Ý nghĩa |
+|---|---|---|
+| `HeadDot` | `false` | Vẽ vòng tròn ở đầu, cần part tên Head. |
+| `HeadDotFilled` | `false` | Tô đầy vòng tròn ở đầu. |
+| `HeadDotSides` | `30` | Số cạnh của vòng tròn ở đầu. |
+| `HeadDotOutline` | `true` | Vẽ viền đen cho vòng tròn ở đầu. |
+| `HeadDotTransparency` | `1` | Độ đặc của head dot, kiểu Drawing. |
+
+### Thanh máu
+
+| Key | Mặc định | Ý nghĩa |
+|---|---|---|
+| `HealthBar` | `true` | Vẽ thanh máu. |
+| `HealthSide` | `"Left"` | Vị trí thanh máu: Left, Right, Top hoặc Bottom. |
+| `HealthOffset` | `5` | Khoảng cách từ thanh máu tới box, tính bằng px. |
+| `HealthBarThickness` | `2` | Độ dày phần máu, tính bằng px. |
+| `HealthBarTransparency` | `1` | Độ đặc của thanh máu, kiểu Drawing. |
+| `HealthText` | `false` | Hiện số máu bên cạnh thanh máu. |
+| `HealthSuffix` | `""` | Chuỗi thêm sau số máu, ví dụ " HP". |
+| `HealthTextColor` | `Color3.fromRGB(0, 255, 0)` | Màu chữ số máu. |
+| `HealthyColor` | `Color3.fromRGB(0, 255, 0)` | Màu thanh máu khi đầy. |
+| `DyingColor` | `Color3.fromRGB(255, 0, 0)` | Màu thanh máu khi gần chết. |
+
+### Giáp
+
+| Key | Mặc định | Ý nghĩa |
+|---|---|---|
+| `ArmorBar` | `false` | Vẽ thanh giáp. Cần hook GetArmor trả về giá trị. |
+| `ArmorColor` | `Color3.fromRGB(80, 160, 255)` | Màu thanh giáp. |
+
+### Chữ
+
+| Key | Mặc định | Ý nghĩa |
+|---|---|---|
+| `TextOffset` | `3` | Khoảng cách từ chữ tới box, tính bằng px. |
+| `TextTransparency` | `1` | Độ đặc của chữ, kiểu Drawing. |
+| `Name` | `true` | Hiện tên. |
+| `DisplayName` | `false` | Dùng DisplayName của player thay cho Name. |
+| `NameHealth` | `false` | Thêm [máu] vào sau tên. |
+| `MaxNameLength` | `0` | Cắt tên dài hơn số ký tự này. 0 là không cắt. |
+| `Distance` | `true` | Hiện khoảng cách. |
+| `DistanceColor` | `Color3.fromRGB(200, 200, 200)` | Màu chữ khoảng cách. |
+| `Meters` | `true` | Hiện khoảng cách theo mét, 1 stud = 0.28 m. false thì hiện stud. |
+| `Speed` | `false` | Hiện tốc độ, đơn vị stud/giây. |
+| `Weapon` | `false` | Hiện tên weapon. Cần hook GetWeapon. |
+| `WeaponSide` | `"Bottom"` | Vị trí tên weapon: Bottom (dưới box) hoặc Right (bên phải box). |
+| `Label` | `""` | Chuỗi template vẽ tại thân. Biến: {name} {distance} {health} {weapon} {addition}. Để trống thì tắt. |
+| `Bold` | `false` | Vẽ chữ hai lần, lệch 1 px để đậm hơn. |
+| `TextOutline` | `true` | Viền đen cho chữ. |
+| `NameResize` | `false` | Chữ nhỏ dần theo khoảng cách. |
+| `ResizeWeight` | `0.05` | Khi NameResize bật, mỗi mét làm chữ nhỏ đi bao nhiêu px. |
+| `MinTextSize` | `8` | Cỡ chữ nhỏ nhất khi NameResize bật. |
+
+### Đường vẽ
+
+| Key | Mặc định | Ý nghĩa |
+|---|---|---|
+| `Tracer` | `true` | Vẽ tracer từ TracerOrigin tới đáy box. |
+| `TracerOrigin` | `"Bottom"` | Gốc của tracer: Bottom, Middle, Center, Top hoặc Mouse. |
+| `TracerOutline` | `true` | Viền đen dưới tracer. |
+| `TracerTransparency` | `1` | Độ đặc của tracer và snapline, kiểu Drawing. |
+| `Snapline` | `false` | Đường từ gốc tới giữa thân (HumanoidRootPart). Khác tracer ở điểm đích. |
+| `OffScreenArrow` | `true` | Vẽ mũi tên khi mục nằm ngoài màn hình. |
+| `OffScreenArrowSize` | `15` | Kích thước mũi tên, tính bằng px. |
+| `OffScreenArrowRadius` | `150` | Khoảng cách từ tâm màn hình tới mũi tên, tính bằng px. |
+| `OffScreenArrowOutline` | `true` | Viền đen cho mũi tên. |
+| `OffScreenArrowOpacity` | `1` | Độ đặc của mũi tên, kiểu Drawing. |
+| `OffScreenArrowInfo` | `false` | Ghi tên bên cạnh mũi tên. |
+| `Skeleton` | `false` | Vẽ xương. Lấy từ Motor6D, hoặc từ hook GetBones. |
+| `SkeletonSameColor` | `true` | Xương cùng màu với mục. |
+| `SkeletonColor` | `Color3.fromRGB(255, 255, 255)` | Màu xương khi SkeletonSameColor là false. |
+| `SkeletonThickness` | `1.5` | Độ dày xương, tính bằng px. |
+| `SkeletonTransparency` | `1` | Độ đặc của xương, kiểu Drawing. |
+
+### Nón (china hat)
+
+| Key | Mặc định | Ý nghĩa |
+|---|---|---|
+| `ChinaHat` | `false` | Vẽ nón trên đầu. |
+| `ChinaHatHeight` | `0.5` | Chiều cao nón, tính bằng stud, đo từ đế nón. |
+| `ChinaHatRadius` | `1` | Bán kính đế nón, tính bằng stud. |
+| `ChinaHatOffset` | `1` | Khoảng cách từ tâm đầu tới đế nón, tính bằng stud. |
+| `ChinaHatSegments` | `12` | Số cạnh của đế nón, tối thiểu 3. |
+| `ChinaHatTransparency` | `0.5` | Độ đặc của nón, kiểu Drawing. |
+
+### Chams
+
+| Key | Mặc định | Ý nghĩa |
+|---|---|---|
+| `Chams` | `false` | Bật chams. |
+| `ChamsFillColor` | `Color3.fromRGB(51, 51, 51)` | Màu fill chams. |
+| `ChamsFillTransparency` | `0.5` | Độ trong suốt của fill, kiểu Highlight: 0 là đặc, 1 là trong suốt. |
+| `ChamsOutlineColor` | `Color3.fromRGB(255, 0, 0)` | Màu viền chams. |
+| `ChamsOutlineTransparency` | `0` | Độ trong suốt của viền, kiểu Highlight: 0 là đặc. |
+| `ChamsRainbowOutline` | `false` | Viền chams đổi màu cầu vồng. |
+| `ChamsStyle` | `"Highlight"` | Highlight (dùng Highlight của Roblox) hoặc Quad (vẽ từng part bằng hộp). |
+| `ChamsFilled` | `false` | Khi ChamsStyle là Quad: tô mặt thay vì chỉ vẽ cạnh. |
+| `ChamsThickness` | `1` | Độ dày cạnh khi ChamsStyle là Quad. |
+| `ChamsHealthColor` | `false` | Fill chams đổi theo máu. |
+
+### Mờ dần
+
+| Key | Mặc định | Ý nghĩa |
+|---|---|---|
+| `Fade` | `false` | Mờ dần khi mục ở xa. |
+| `FadeFactor` | `20` | Số stud cuối trước MaxDistance mà độ mờ giảm dần về 0. |
+
+### Kiểu chung
+
+| Key | Mặc định | Ý nghĩa |
+|---|---|---|
+| `OutlineColor` | `Color3.fromRGB(0, 0, 0)` | Màu viền chung: box, tracer, mũi tên, head dot, nền thanh máu. |
+| `Thickness` | `1` | Độ dày nét chung, tính bằng px. |
+| `TextSize` | `13` | Cỡ chữ, tính bằng px. |
+| `Font` | `(Drawing.Fonts and (Drawing.Fonts.Plex or Drawing.Fonts.UI)) or 0` | Font chữ của Drawing, là một số. Mặc định là Plex nếu executor có, không thì UI. |
+
+
+---
+
+
+# API
+
+Mọi hàm gọi qua `ESP:` (dấu hai chấm). Thư viện trả về bảng `ESP`, giữ nguyên trong suốt phiên chạy.
+
+## Bật, tắt, dọn
+
+| Hàm | Tham số | Trả về | Ghi chú |
+|---|---|---|---|
+| `ESP:Enable(state)` | bool | | Bật hoặc tắt toàn bộ. Tắt thì ẩn drawing nhưng giữ các mục |
+| `ESP:Destroy()` | | | Dừng vòng lặp, gỡ mọi mục, drawing và chams |
+
+## Thêm và gỡ mục
+
+| Hàm | Tham số | Trả về | Ghi chú |
+|---|---|---|---|
+| `ESP:Add(instance, opts)` | Model hoặc BasePart, bảng opts | | Thêm một object. Trùng instance thì bỏ qua |
+| `ESP:AddListener(parent, opts)` | Instance, bảng opts | | Tự thêm con của `parent` khớp điều kiện. Tự gỡ khi bị xoá |
+| `ESP:AddEntities(opts)` | bảng opts | | Tự thêm mọi model có Humanoid trong workspace, trừ nhân vật player |
+| `ESP:Remove(instance)` | instance | | Gỡ một mục |
+| `ESP:Clear(players)` | bool, không bắt buộc | | Gỡ mọi mục. `players = true` thì gỡ cả player |
+
+`Clear` chỉ gỡ các mục hiện có. Listener vẫn chạy, nên object xuất hiện sau đó vẫn được thêm. Muốn dừng hẳn, gọi `Destroy`.
+
+## Chỉnh từng mục
+
+| Hàm | Tham số | Trả về | Ghi chú |
+|---|---|---|---|
+| `ESP:SetObjectEnabled(instance, state)` | instance, bool | | Tạm ẩn một mục, không gỡ |
+| `ESP:SetSettings(key, settings)` | Player hoặc instance, bảng | | Đè setting riêng. `nil` để xoá |
+| `ESP:SetPlayerSettings(key, settings)` | như trên | | Tên cũ, giữ để tương thích |
+| `ESP:SetPriority(key, state)` | Player hoặc instance, bool | | Áp `ESP.Priority` lên mục |
+| `ESP:Highlight(instance)` | instance hoặc `nil` | | Đổi màu mục sang `HighlightColor`. `nil` để bỏ focus |
+| `ESP:SetGroup(name, state)` | string, bool hoặc `nil` | | `false` ẩn cả nhóm, `nil` bật lại |
+
+## Đọc dữ liệu và vẽ thêm
+
+| Hàm | Tham số | Trả về | Ghi chú |
+|---|---|---|---|
+| `ESP:GetInfo(key)` | Player hoặc instance | bảng hoặc `nil` | Dữ liệu frame gần nhất, xem bảng dưới |
+| `ESP:NewDrawing(kind)` | tên loại Drawing, ví dụ `"Square"` | Drawing | Drawing tự dọn khi `Destroy` |
+
+Các field trong bảng `GetInfo` trả về:
+
+| Field | Ý nghĩa |
 |---|---|
-| `ESP:Enable(bool)` | bật hoặc tắt toàn bộ ESP |
-| `ESP:Add(instance, opts)` | thêm một Model hoặc BasePart, xem bảng opts |
-| `ESP:AddListener(parent, opts)` | tự thêm con của parent khớp điều kiện (hoặc mọi cháu nếu Recursive), tự gỡ khi bị xoá |
-| `ESP:Remove(instance)` | gỡ một mục |
-| `ESP:AddEntities(opts)` | tự thêm mọi model có Humanoid trong workspace, trừ nhân vật player; nhận opts của AddListener (trừ Type và Recursive) |
-| `ESP:Clear(players)` | gỡ mọi mục hiện có; `players = true` thì gỡ cả player |
-| `ESP:SetObjectEnabled(instance, bool)` | tạm ẩn một mục, không gỡ |
-| `ESP:SetSettings(key, settings)` | đè setting riêng cho một mục; nil để xoá |
-| `ESP:SetPlayerSettings(key, settings)` | tên cũ của SetSettings, vẫn dùng được |
-| `ESP:SetPriority(key, bool)` | áp `ESP.Priority` lên mục |
-| `ESP:Highlight(instance)` | focus một mục, đổi sang `HighlightColor`; nil để bỏ |
-| `ESP:SetGroup(name, bool)` | `false` ẩn cả nhóm, `nil` bật lại |
-| `ESP:SetUpdateMode(mode)` | đổi vòng lặp cập nhật: `RenderStepped`, `Heartbeat` hoặc `Stepped` |
-| `ESP:GetInfo(key)` | dữ liệu frame gần nhất: root, dist, hp, maxhp, inView, rect; nil nếu không vẽ |
-| `ESP:NewDrawing(kind)` | tạo Drawing để vẽ thêm, tự dọn khi Destroy |
-| `ESP:Export()` | trả về chuỗi JSON của Config |
-| `ESP:Import(json)` | nạp config từ JSON; trả về `true`, hoặc `false` kèm lý do |
-| `ESP:SaveConfig(name)` | ghi `TokaiESP_<name>.json` bằng writefile |
-| `ESP:LoadConfig(name)` | đọc `TokaiESP_<name>.json` bằng readfile |
-| `ESP:Destroy()` | dừng, gỡ mọi mục và drawing |
+| `root` | BasePart dùng để tính khoảng cách và vị trí |
+| `dist` | Khoảng cách tới gốc của mình, tính bằng stud |
+| `hp`, `maxhp` | Máu hiện tại và máu tối đa |
+| `inView` | Hộp có nằm trong màn hình không. Chỉ có sau khi mục được vẽ |
+| `rect` | `{minX, minY, maxX, maxY}` nếu `inView`, ngược lại `nil` |
 
-## Opts khi Add
+## Vòng lặp và config
 
-| Opt | Kiểu | Ghi chú |
+| Hàm | Tham số | Trả về | Ghi chú |
+|---|---|---|---|
+| `ESP:SetUpdateMode(mode)` | `"RenderStepped"`, `"Heartbeat"` hoặc `"Stepped"` | `true`, hoặc `false` kèm lý do | Đổi sự kiện cập nhật |
+| `ESP:Export()` | | string JSON | Xuất toàn bộ `ESP.Config` |
+| `ESP:Import(json)` | string | `true`, hoặc `false` kèm lý do | Nạp `ESP.Config` từ JSON |
+| `ESP:SaveConfig(name)` | string | `ok`, `lỗi` | Ghi `<ConfigPrefix><name>.json`, mặc định `TokaiESP_<name>.json`. Cần `writefile` |
+| `ESP:LoadConfig(name)` | string | `true`, hoặc `false` kèm lý do | Đọc file trên, cần `readfile` |
+
+## Các field
+
+| Field | Ý nghĩa |
+|---|---|
+| `ESP.Enabled` | Bật hoặc tắt toàn bộ |
+| `ESP.Config` | Bảng config dùng chung, xem [config.md](docs/config.md) |
+| `ESP.Priority` | Bảng đè cho các mục đã `SetPriority` |
+| `ESP.Groups` | `[tên nhóm] = false` để ẩn nhóm |
+| `ESP.Highlighted` | Instance đang được focus |
+| `ESP.UpdateMode` | Sự kiện cập nhật hiện tại |
+| `ESP.Quiet` | `true` thì không `warn`. Lỗi vẫn gửi qua `OnError` |
+| `ESP.ConfigPrefix` | Tiền tố tên file khi `SaveConfig` và `LoadConfig`, mặc định `"TokaiESP_"` |
+| `ESP.Version` | Phiên bản thư viện, hiện là `"0.10.0"` |
+
+## Opts của Add
+
+| Opt | Kiểu | Ý nghĩa |
 |---|---|---|
-| `Name` | string, hoặc `function(instance) -> string` | tên hiển thị |
-| `Color` | Color3 | màu riêng của mục |
-| `Group` | string | tên nhóm, bật tắt bằng `SetGroup` |
-| `IsEnabled` | string hoặc `function(model) -> bool` | string là tên nhóm; function là kiểm tra riêng |
-| `ColorDynamic` | `function(model) -> Color3` | màu đổi theo từng frame |
-| `PrimaryPart` | string tên part, hoặc `function(model) -> BasePart` | part dùng làm root |
-| `Size` | Vector3 | box cố định quanh root, không dùng bounding box |
-| `BoxShift` | CFrame | lệch của box so với root, mặc định `CFrame.new(0, -1.5, 0)` |
-| `FaceCamera` | bool | box cố định luôn quay về camera |
-| `RenderInNil` | bool | vẫn vẽ khi model chưa nằm trong workspace |
-| `Addition` | string, hoặc `function(model) -> string` | dòng chữ phụ dưới box |
-| `Label` | string template | ghi đè Label của Config cho mục này |
-| `Settings` | table | đè bất kỳ key nào của Config cho mục này |
+| `Name` | string, hoặc `function(instance) -> string` | Tên hiển thị |
+| `Color` | Color3 | Màu riêng của mục |
+| `Group` | string | Nhóm để bật tắt bằng `SetGroup` |
+| `IsEnabled` | string, hoặc `function(model) -> bool` | string là tên nhóm. Function là kiểm tra riêng cho mục |
+| `ColorDynamic` | `function(model) -> Color3` | Màu đổi theo từng frame |
+| `PrimaryPart` | string, hoặc `function(model) -> BasePart` | Part dùng làm root |
+| `Size` | Vector3 | Box cố định quanh root, không dùng bounding box |
+| `BoxShift` | CFrame | Độ lệch của box so với root. Mặc định `CFrame.new(0, -1.5, 0)` |
+| `FaceCamera` | bool | Box cố định luôn quay về camera |
+| `RenderInNil` | bool | Vẫn vẽ khi model chưa nằm trong workspace |
+| `Addition` | string, hoặc `function(model) -> string` | Dòng chữ phụ dưới box |
+| `Label` | string | Template, ghi đè `Label` của Config cho mục này |
+| `Settings` | bảng | Đè bất kỳ key nào của Config cho mục này |
 
-## Opts thêm khi AddListener
+## Opts của AddListener
 
-| Opt | Kiểu | Ghi chú |
+Gồm các opt của Add (trừ `Name`, vì `Name` ở đây là bộ lọc) và thêm:
+
+| Opt | Kiểu | Ý nghĩa |
 |---|---|---|
-| `Type` | string | tên class, ví dụ `Model` |
-| `Name` | string | tên chính xác của instance |
-| `Validator` | `function(instance) -> bool` | điều kiện tuỳ ý |
-| `Recursive` | bool | lắng nghe cả cháu, không chỉ con trực tiếp |
-| `CustomName` | `function(instance) -> string` | tên hiển thị cho từng instance |
-| `OnAdded` | `function(instance)` | chạy sau khi instance được thêm |
+| `Type` | string | Tên class cần khớp, ví dụ `"Model"` |
+| `Name` | string | Tên instance cần khớp chính xác |
+| `Validator` | `function(instance) -> bool` | Điều kiện tuỳ ý |
+| `Recursive` | bool | Lắng nghe cả cháu, không chỉ con trực tiếp |
+| `CustomName` | `function(instance) -> string` | Tên hiển thị cho từng instance |
+| `OnAdded` | `function(instance)` | Chạy sau khi instance được thêm |
 
-## Config
+## Opts của AddEntities
 
-Sinh tự động từ `Tokaihub_ESP.lua`. Đổi giá trị bằng `ESP.Config.<Key> = ...`.
+Giống AddListener, nhưng `Type` và `Recursive` được cố định (`"Model"` và `true`). `Validator` là điều kiện thêm, chạy sau điều kiện mặc định "có Humanoid và không phải nhân vật player".
 
-| Key | Mặc định | Ghi chú |
+
+---
+
+
+# Hook
+
+Hook là hàm bạn gán lên bảng `ESP`. Thư viện gọi hook đúng lúc đã ghi trong bảng. Không gán thì dùng mặc định hoặc bỏ qua.
+
+| Hook | Gọi khi | Tham số | Trả về | Mặc định |
+|---|---|---|---|---|
+| `Filter` | mỗi frame, với từng mục | `(model, player)` | `false` để ẩn mục | không lọc |
+| `GetCharacter` | mỗi frame, với từng player | `(player)` | Model hoặc `nil` | `player.Character` |
+| `GetRoot` | khi chọn root | `(model)` | BasePart hoặc `nil` | HumanoidRootPart, rồi PrimaryPart, rồi BasePart đầu tiên |
+| `GetBounds` | khi tính box | `(model)` | `CFrame, Vector3` hoặc `nil` | bounding box của model |
+| `GetBones` | khi quét xương | `(model)` | `{ {BasePart, BasePart}, ... }` hoặc `nil` | các Motor6D của model |
+| `GetHealth` | mỗi frame | `(model)` | `hp, maxhp` | Humanoid, không có thì `100, 100` |
+| `GetWeapon` | khi cần tên weapon | `(model)` | string hoặc `nil` | Tool đang cầm |
+| `GetArmor` | khi ArmorBar bật | `(model)` | `value, max` hoặc `nil` | attribute hoặc NumberValue tên `Armor` |
+| `GetColor` | khi chọn màu | `(model, player)` | Color3 hoặc `nil` | đứng sau màu riêng của mục |
+| `FormatName` | khi vẽ tên | `(model, player, name)` | string hoặc `nil` | tên gốc |
+| `FormatDistance` | khi vẽ khoảng cách | `(studs)` | string hoặc `nil` | `12m` hoặc `12st` |
+| `GetLocalRoot` | mỗi frame | `()` | BasePart, Vector3 hoặc `nil` | HumanoidRootPart của mình, rồi camera |
+| `OnTargetAdded` | sau khi `Add` thành công | `(instance)` |  |  |
+| `OnTargetRemoved` | khi mục bị gỡ | `(key)` |  | `key` là Player hoặc instance |
+| `OnFrameBegin` | đầu mỗi frame | `(cam)` |  | chạy cả khi ESP tắt |
+| `OnFrameEnd` | cuối mỗi frame | `(cam)` |  | chạy cả khi ESP tắt, dùng cùng `NewDrawing` |
+| `OnTargetDrawn` | sau khi vẽ một mục | `(key, cam, info)` |  | `info` có `inView` và `rect` |
+| `OnError` | khi hook hoặc vẽ lỗi | `(message)` |  | không gán thì `warn` một lần |
+
+## Quy tắc
+
+- Hook không cần gán hết. Mỗi hook là độc lập.
+- Hook lỗi không làm dừng vòng vẽ. Lỗi được báo qua `OnError`, mỗi hook chỉ báo một lần.
+- Nếu hook trả về `nil` hoặc kiểu sai, thư viện dùng giá trị mặc định.
+
+## Lọc và chọn đối tượng
+
+```lua
+ESP.Filter = function(model, player)
+    return model.Name ~= "Hidden"
+end
+
+ESP.GetCharacter = function(player)
+    return player.Character
+end
+
+ESP.GetRoot = function(model)
+    return model:FindFirstChild("HumanoidRootPart")
+end
+```
+
+`GetCharacter` được gọi mỗi frame, nên game có respawn kiểu khác cũng vẫn theo kịp.
+
+## Máu, giáp, vũ khí
+
+```lua
+ESP.GetHealth = function(model)
+    local hum = model:FindFirstChildOfClass("Humanoid")
+    if hum then
+        return hum.Health, hum.MaxHealth
+    end
+    return 100, 100
+end
+
+ESP.GetArmor = function(model)
+    local nv = model:FindFirstChild("Kevlar")
+    if nv then
+        return nv.Value, 150
+    end
+    return nil
+end
+
+ESP.GetWeapon = function(model)
+    local tool = model:FindFirstChildOfClass("Tool")
+    return tool and tool.Name or nil
+end
+```
+
+Nếu game lưu máu ở chỗ khác Humanoid, `GetHealth` là chỗ duy nhất cần sửa. Thanh máu, chữ máu và điều kiện chết đều đọc từ đây.
+
+## Màu và chữ
+
+```lua
+ESP.GetColor = function(model, player)
+    if model.Name == "Boss" then
+        return Color3.fromRGB(255, 0, 255)
+    end
+    return nil
+end
+
+ESP.FormatName = function(model, player, name)
+    return "[" .. name .. "]"
+end
+
+ESP.FormatDistance = function(studs)
+    return string.format("%dm", math.floor(studs * 0.28))
+end
+```
+
+## Hình học
+
+```lua
+ESP.GetBounds = function(model)
+    local part = model:FindFirstChild("Body")
+    if part then
+        return part.CFrame, Vector3.new(4, 6, 2)
+    end
+    return nil
+end
+
+ESP.GetBones = function(model)
+    local bones = {}
+    local head = model:FindFirstChild("Head")
+    local torso = model:FindFirstChild("Torso")
+    if head and torso then
+        table.insert(bones, { head, torso })
+    end
+    return bones
+end
+```
+
+`GetBounds` trả về `nil` thì thư viện dùng bounding box của model. `GetBones` trả về `nil` thì dùng các Motor6D.
+
+## Gốc tính khoảng cách
+
+```lua
+ESP.GetLocalRoot = function()
+    local char = game.Players.LocalPlayer.Character
+    return char and char:FindFirstChild("HumanoidRootPart") or nil
+end
+```
+
+Dùng khi bạn xem từ một vật khác, ví dụ đang ngồi xe. Khoảng cách được tính từ gốc này.
+
+## Vòng đời và vẽ thêm
+
+```lua
+ESP.OnTargetAdded = function(instance)
+    print("thêm", instance.Name)
+end
+
+ESP.OnTargetRemoved = function(key)
+    print("gỡ", tostring(key))
+end
+
+ESP.OnFrameEnd = function(cam)
+    -- vẽ thêm bằng ESP:NewDrawing ở đây
+end
+
+ESP.OnTargetDrawn = function(key, cam, info)
+    if info.inView then
+        -- việc riêng cho mục đang nằm trong màn hình
+    end
+end
+
+ESP.OnError = function(message)
+    warn("[ESP] " .. tostring(message))
+end
+```
+
+## Callback theo từng mục
+
+Truyền trong `opts` lúc `Add` hoặc `AddListener`, không gán lên `ESP`:
+
+| Callback | Trả về | Dùng trong |
 |---|---|---|
-| `MaxDistance` | `2000` | studs, cho player |
-| `ObjectMaxDistance` | `1000` | studs, cho object không phải player |
-| `PartsOnly` | `false` | true thì ẩn player, chỉ vẽ object (kiểu Exunys) |
-| `NearestLimit` | `0` | 0 = không giới hạn |
-| `ShowDead` | `false` |  |
-| `Color` | `Color3.fromRGB(255, 80, 80)` |  |
-| `Rainbow` | `false` | cầu vồng cho mọi phần |
-| `RainbowBox` | `false` | cầu vồng riêng cho box |
-| `RainbowTracer` | `false` | cầu vồng riêng cho tracer |
-| `RainbowText` | `false` | cầu vồng riêng cho chữ |
-| `RainbowChams` | `false` | cầu vồng cho fill chams |
-| `RainbowSpeed` | `0.25` | số vòng hue mỗi giây |
-| `RainbowOutline` | `false` | cầu vồng cho viền đen (OutlineColor) |
-| `RainbowHeadDot` | `false` | cầu vồng cho head dot |
-| `RainbowSkeleton` | `false` | cầu vồng cho xương |
-| `HighlightColor` | `Color3.fromRGB(255, 255, 0)` |  |
-| `MaxBoxSize` | `Vector3.new(15, 15, 15)` | studs, kẹp kích thước box |
-| `Throttle` | `false` | true thì chỉ vẽ mỗi ThrottleStep frame (2..4) |
-| `ThrottleStep` | `2` |  |
-| `RefreshRate` | `0` | giây giữa hai lần vẽ, 0 = không giới hạn |
-| `Box` | `true` |  |
-| `BoxStyle` | `"Full"` | "Full" \| "Corner" \| "ThreeD" \| "Quad" |
-| `BoxOutline` | `true` | viền đen quanh box |
-| `BoxOutlineSize` | `1` | độ dày viền đen thêm |
-| `BoxTransparency` | `1` | kiểu Drawing: 1 = đặc, 0 = ẩn |
-| `BoxFill` | `false` |  |
-| `BoxFillTransparency` | `0.5` |  |
-| `BoxFillColor` | `Color3.fromRGB(255, 255, 255)` |  |
-| `BoxFillSameColor` | `true` | true thì tô nền cùng màu box |
-| `BoxFillRainbow` | `false` | nền box đổi màu cầu vồng |
-| `CornerRatio` | `0.2` | độ dài góc của BoxStyle Corner, theo tỉ lệ box |
-| `Box3D` | `false` | vẽ thêm khung 3D |
-| `HeadDot` | `false` |  |
-| `HeadDotFilled` | `false` |  |
-| `HeadDotSides` | `30` |  |
-| `HeadDotOutline` | `true` |  |
-| `HeadDotTransparency` | `1` |  |
-| `HealthBar` | `true` |  |
-| `HealthSide` | `"Left"` | "Left" \| "Right" \| "Top" \| "Bottom" |
-| `HealthOffset` | `5` | khoảng cách thanh máu tới box |
-| `HealthBarThickness` | `2` | độ dày phần máu |
-| `HealthBarTransparency` | `1` |  |
-| `HealthText` | `false` |  |
-| `HealthSuffix` | `""` | đuôi sau số máu, ví dụ "HP" |
-| `HealthTextColor` | `Color3.fromRGB(0, 255, 0)` |  |
-| `HealthyColor` | `Color3.fromRGB(0, 255, 0)` |  |
-| `DyingColor` | `Color3.fromRGB(255, 0, 0)` |  |
-| `ArmorBar` | `false` |  |
-| `ArmorColor` | `Color3.fromRGB(80, 160, 255)` |  |
-| `TextOffset` | `3` | khoảng cách chữ tới box |
-| `TextTransparency` | `1` | kiểu Drawing: 1 = đặc |
-| `Name` | `true` |  |
-| `DisplayName` | `false` |  |
-| `NameHealth` | `false` | thêm [hp] vào tên |
-| `MaxNameLength` | `0` | 0 = không cắt |
-| `Distance` | `true` |  |
-| `DistanceColor` | `Color3.fromRGB(200, 200, 200)` |  |
-| `Meters` | `true` | false thì hiện studs |
-| `Speed` | `false` |  |
-| `Weapon` | `false` |  |
-| `WeaponSide` | `"Bottom"` | "Bottom" \| "Right" |
-| `Label` | `""` | template {name} {distance} {health} {weapon} {addition}, để trống thì tắt |
-| `Bold` | `false` | vẽ chữ 2 lần lệch 1px |
-| `TextOutline` | `true` |  |
-| `NameResize` | `false` | chữ nhỏ dần theo khoảng cách |
-| `ResizeWeight` | `0.05` | mỗi mét giảm bao nhiêu px |
-| `MinTextSize` | `8` |  |
-| `Tracer` | `true` |  |
-| `TracerOrigin` | `"Bottom"` | "Bottom" \| "Middle" \| "Center" \| "Top" \| "Mouse" |
-| `TracerOutline` | `true` | viền đen dưới tracer |
-| `TracerTransparency` | `1` |  |
-| `Snapline` | `false` | đường từ gốc tới giữa thân (kiểu esp_lua) |
-| `OffScreenArrow` | `true` |  |
-| `OffScreenArrowSize` | `15` |  |
-| `OffScreenArrowRadius` | `150` |  |
-| `OffScreenArrowOutline` | `true` |  |
-| `OffScreenArrowOpacity` | `1` | kiểu Drawing: 1 = đặc |
-| `OffScreenArrowInfo` | `false` | ghi tên cạnh mũi tên |
-| `Skeleton` | `false` |  |
-| `SkeletonSameColor` | `true` | true thì xương cùng màu với mục |
-| `SkeletonColor` | `Color3.fromRGB(255, 255, 255)` |  |
-| `SkeletonThickness` | `1.5` |  |
-| `SkeletonTransparency` | `1` |  |
-| `ChinaHat` | `false` |  |
-| `ChinaHatHeight` | `0.5` |  |
-| `ChinaHatRadius` | `1` |  |
-| `ChinaHatOffset` | `1` |  |
-| `ChinaHatSegments` | `12` |  |
-| `ChinaHatTransparency` | `0.5` |  |
-| `Chams` | `false` |  |
-| `ChamsFillColor` | `Color3.fromRGB(51, 51, 51)` |  |
-| `ChamsFillTransparency` | `0.5` |  |
-| `ChamsOutlineColor` | `Color3.fromRGB(255, 0, 0)` |  |
-| `ChamsOutlineTransparency` | `0` |  |
-| `ChamsRainbowOutline` | `false` | viền highlight đổi cầu vồng |
-| `ChamsStyle` | `"Highlight"` | "Highlight" \| "Quad" (Quad: vẽ từng part bằng hộp, kiểu Exunys) |
-| `ChamsFilled` | `false` | chỉ với ChamsStyle = "Quad": true thì tô mặt |
-| `ChamsThickness` | `1` | độ dày cạnh khi ChamsStyle = "Quad" |
-| `ChamsHealthColor` | `false` | fill đổi theo máu |
-| `Fade` | `false` |  |
-| `FadeFactor` | `20` |  |
-| `OutlineColor` | `Color3.fromRGB(0, 0, 0)` | màu viền chung: box, tracer, arrow, head dot, thanh máu |
-| `Thickness` | `1` |  |
-| `TextSize` | `13` |  |
-| `Font` | `(Drawing.Fonts and (Drawing.Fonts.Plex or Drawing.Fonts.UI)) or 0` |  |
+| `IsEnabled(model)` | bool, `false` để ẩn mục | `Add`, `AddListener` |
+| `ColorDynamic(model)` | Color3 | `Add`, `AddListener` |
+| `PrimaryPart(model)` | BasePart | `Add`, `AddListener` |
+| `Addition(model)` | string | `Add`, `AddListener` |
+| `OnAdded(instance)` | không | `AddListener` |
 
-## Thứ tự vẽ mỗi frame
+```lua
+ESP:Add(workspace.Dummy, {
+    IsEnabled = function(model)
+        return model:GetAttribute("Alive") ~= false
+    end,
+    ColorDynamic = function(model)
+        return model:GetAttribute("Alive") and Color3.new(0, 1, 0) or Color3.new(1, 0, 0)
+    end,
+})
+```
+
+
+---
+
+
+# Ví dụ
+
+Mỗi ví dụ là một đoạn độc lập. Dòng đầu luôn là lệnh nạp thư viện, bạn có thể đổi sang cách nạp từ GitHub.
+
+## 1. ESP người chơi cơ bản
+
+```lua
+local ESP = loadstring(readfile("Tokaihub_ESP.lua"))()
+
+ESP.Config.Box = true
+ESP.Config.Name = true
+ESP.Config.Distance = true
+ESP.Config.HealthBar = true
+```
+
+## 2. Box Corner, head dot và máu bên phải
+
+```lua
+local ESP = loadstring(readfile("Tokaihub_ESP.lua"))()
+
+ESP.Config.BoxStyle = "Corner"
+ESP.Config.CornerRatio = 0.25
+ESP.Config.HeadDot = true
+ESP.Config.HealthSide = "Right"
+ESP.Config.HealthText = true
+ESP.Config.HealthSuffix = " HP"
+```
+
+## 3. Xương và chams đổi theo máu
+
+```lua
+local ESP = loadstring(readfile("Tokaihub_ESP.lua"))()
+
+ESP.Config.Skeleton = true
+ESP.Config.SkeletonSameColor = false
+ESP.Config.SkeletonColor = Color3.fromRGB(255, 255, 255)
+ESP.Config.Chams = true
+ESP.Config.ChamsHealthColor = true
+```
+
+## 4. Quad box và quad chams
+
+Tốn hiệu năng, nên giới hạn số mục bằng `NearestLimit`.
+
+```lua
+local ESP = loadstring(readfile("Tokaihub_ESP.lua"))()
+
+ESP.Config.BoxStyle = "Quad"
+ESP.Config.BoxFill = true
+ESP.Config.BoxFillTransparency = 0.25
+ESP.Config.Chams = true
+ESP.Config.ChamsStyle = "Quad"
+ESP.Config.ChamsFilled = false
+ESP.Config.NearestLimit = 10
+```
+
+## 5. Tự thêm NPC và loot
+
+```lua
+local ESP = loadstring(readfile("Tokaihub_ESP.lua"))()
+
+ESP:AddEntities({
+    Group = "NPCs",
+    Color = Color3.fromRGB(255, 120, 60),
+})
+
+ESP:AddListener(workspace:FindFirstChild("Loot") or workspace, {
+    Type = "Model",
+    Name = "Chest",
+    Group = "Loot",
+    Label = "{name} {distance}",
+})
+
+ESP:SetGroup("NPCs", false)
+```
+
+## 6. Object có box cố định, luôn quay về camera
+
+```lua
+local ESP = loadstring(readfile("Tokaihub_ESP.lua"))()
+
+ESP:Add(workspace:FindFirstChild("Dummy"), {
+    Name = "Dummy",
+    Size = Vector3.new(4, 6, 0),
+    BoxShift = CFrame.new(0, -1.5, 0),
+    FaceCamera = true,
+    Settings = { Skeleton = true, SkeletonThickness = 2 },
+})
+```
+
+## 7. Focus một người chơi và đổi priority
+
+```lua
+local ESP = loadstring(readfile("Tokaihub_ESP.lua"))()
+
+local target = game.Players:GetPlayers()[2]
+
+ESP.Priority.Color = Color3.fromRGB(255, 0, 255)
+ESP.Priority.Chams = true
+ESP:SetPriority(target, true)
+ESP:Highlight(target)
+```
+
+`Highlight` đổi màu mục sang `HighlightColor`. `Priority` đè các key còn lại cho mục đó, không ảnh hưởng người khác.
+
+## 8. Chỉnh theo game có hệ thống riêng
+
+```lua
+local ESP = loadstring(readfile("Tokaihub_ESP.lua"))()
+
+ESP.GetHealth = function(model)
+    local hum = model:FindFirstChildOfClass("Humanoid")
+    if hum then return hum.Health, hum.MaxHealth end
+    return 100, 100
+end
+
+ESP.GetWeapon = function(model)
+    local tool = model:FindFirstChildOfClass("Tool")
+    return tool and tool.Name or nil
+end
+
+ESP.Filter = function(model, player)
+    return model.Name ~= "Hidden"
+end
+```
+
+## 9. Vẽ thêm một dòng chữ mỗi frame
+
+```lua
+local ESP = loadstring(readfile("Tokaihub_ESP.lua"))()
+
+local hud = ESP:NewDrawing("Text")
+hud.Position = Vector2.new(10, 30)
+hud.Size = 14
+hud.Color = Color3.new(1, 1, 1)
+hud.Outline = true
+hud.Visible = true
+
+local watch = game.Players:GetPlayers()[2]
+
+ESP.OnFrameEnd = function(cam)
+    local info = ESP:GetInfo(watch)
+    hud.Text = info and string.format("%dm", math.floor(info.dist * 0.28)) or "ngoài tầm"
+end
+```
+
+## 10. Lưu, tải và chia sẻ config
+
+```lua
+local ESP = loadstring(readfile("Tokaihub_ESP.lua"))()
+
+ESP.Config.BoxStyle = "Corner"
+ESP:SaveConfig("main")
+
+ESP:LoadConfig("main")
+
+local preset = ESP:Export()
+ESP:Import(preset)
+```
+
+## 11. Tốc độ và hiệu năng
+
+```lua
+local ESP = loadstring(readfile("Tokaihub_ESP.lua"))()
+
+ESP:SetUpdateMode("Heartbeat")
+ESP.Config.RefreshRate = 0.05
+ESP.Config.Throttle = true
+ESP.Config.ThrottleStep = 3
+ESP.Config.NearestLimit = 15
+```
+
+Dọn sau khi dùng:
+
+```lua
+ESP:Clear()
+ESP:Clear(true)
+ESP:Destroy()
+```
+
+
+---
+
+
+# Cách hoạt động
+
+## Vòng lặp mỗi frame
+
+Sự kiện cập nhật do `UpdateMode` quyết định (mặc định là `RenderStepped`). Mỗi lần sự kiện bắn, thư viện chạy:
 
 1. Gọi `OnFrameBegin(cam)`.
-2. Nếu `Throttle` bật và frame không đúng nhịp thì bỏ qua bước vẽ (hook vẫn được gọi).
-3. Với mỗi player, hỏi `GetCharacter` để lấy character.
-4. Với mỗi mục, kiểm tra: đang tắt không, nhóm, `IsEnabled`, `Filter`, root, máu, khoảng cách.
-5. Nếu `NearestLimit` > 0, giữ lại N mục gần nhất.
-6. Với mỗi mục: xoá drawing cũ rồi vẽ (fade, màu, chams, box hoặc mũi tên, box 3D, head dot, skeleton, china hat, label), sau đó gọi `OnTargetDrawn`.
-7. Gọi `OnFrameEnd(cam)`.
+2. Kiểm tra `Throttle` và `RefreshRate`. Nếu frame này bị bỏ qua thì không vẽ gì, nhưng hook vẫn được gọi.
+3. Nếu `ESP.Enabled` là false: ẩn mọi drawing và tắt chams.
+4. Nếu bật:
+   - Với mỗi player, hỏi `GetCharacter` để lấy character hiện tại.
+   - Với mỗi mục, kiểm tra theo thứ tự: mục có đang tắt không, nhóm, `IsEnabled`, `Filter`, root, máu, khoảng cách.
+   - Nếu `NearestLimit` lớn hơn 0, giữ lại N mục gần nhất.
+   - Với mỗi mục còn lại: ẩn drawing cũ, vẽ lại, gọi `OnTargetDrawn`.
+5. Gọi `OnFrameEnd(cam)`.
 
-## Lỗi thường gặp
+## Thứ tự lớp khi vẽ
 
-- **Drawing API không có**: executor không hỗ trợ. Lib sẽ báo lỗi ngay khi nạp.
-- **Không thấy gì**: kiểm tra `ESP.Enabled`, các `Config.Box`/`Name`/... có bật không, `MaxDistance` (player) hoặc `ObjectMaxDistance` (object), `Filter`, và `Group`.
-- **Hook báo lỗi**: xem `OnError`. Mỗi hook chỉ báo một lần để khỏi spam.
-- **Skeleton trống**: model không có Motor6D. Dùng hook `GetBones`.
-- **Box sai kích thước**: dùng `MaxBoxSize`, hoặc `Size` cùng `BoxShift` cho object.
-- **Không có head dot**: model không có part tên `Head`.
-- **Chams không hiện**: kiểm tra `Config.Chams` và executor có Highlight không.
+Drawing nằm theo thứ tự tạo lần đầu: cái tạo trước nằm dưới. Vì vậy viền luôn được tạo trước màu chính, và nền được tạo trước khung.
 
-## Nguồn ý tưởng
+Drawing tạo bằng `NewDrawing` nằm theo thứ tự tạo như mọi drawing khác. Muốn nó nằm dưới ESP, tạo trước khi nạp mục đầu tiên.
 
-- **ESP-Library** (trong zip): Sense (mũi tên ngoài màn hình, chams, tên option), Seere V3 (fade, armor bar, cắt tên, arrow info, priority), Kiriot22 (highlight, ColorDynamic, Filter, listener, Size và BoxShift, FaceCamera), nomercy.rip (bold, china hat, Addition, GetWeapon, vị trí thanh máu), Customizable ESP Library (AddListener, resize chữ, GetHealth, MaxBoxSize).
-- **Exunys Universal ESP** (CC0 1.0): head dot, box corner, vị trí thanh máu, throttle, chams theo máu.
-- **esp_lua.txt** (file bạn gửi, không rõ license): BoxStyle Corner, đuôi chữ máu, cầu vồng từng phần, tracer origin Mouse.
+## Hệ tọa độ
 
-Code được viết lại từ đầu, không copy nguyên văn. Trước khi phát hành công khai, kiểm tra license của từng nguồn.
+- `WorldToViewportPoint` trả về một Vector3. Trục Z là khoảng cách trước camera. Z nhỏ hơn hoặc bằng 0 nghĩa là điểm nằm sau lưng camera, thư viện bỏ điểm đó.
+- Box 2D là bao của 8 góc bounding box, bỏ các góc sau camera.
+- Mũi tên dùng hướng trên camera phẳng (chỉ yaw và roll), giống Sense. Đầu mũi tên kẹp cách mép màn hình 25 px.
 
-## Ví dụ hook tối thiểu
+## Đơn vị
+
+| Đại lượng | Đơn vị | Ghi chú |
+|---|---|---|
+| Khoảng cách | stud | Hiện mét khi `Meters = true`, 1 stud = 0.28 m |
+| Kích thước chữ, viền, cạnh | px | |
+| Kích thước box tối đa | stud | `MaxBoxSize` |
+| Thời gian | giây | `RefreshRate` |
+
+## Độ đặc
+
+Hai kiểu độ đặc khác nhau. Xem chi tiết trong [config.md](docs/config.md).
+
+- Drawing (`...Transparency`, `...Opacity`): 1 là đặc, 0 là ẩn.
+- Highlight (`ChamsFillTransparency`, `ChamsOutlineTransparency`): 0 là đặc, 1 là trong suốt.
+
+## Chams
+
+- `ChamsStyle = "Highlight"`: tạo Highlight của Roblox, đặt trong folder `TokaiChams` (trong `gethui` hoặc `CoreGui`), `Adornee` trỏ vào model. Không sửa character.
+- `ChamsStyle = "Quad"`: vẽ từng part của model bằng đường thẳng và tam giác. Không dùng Highlight. Bỏ qua HumanoidRootPart và part trong suốt.
+
+## Bộ nhớ
+
+- Mỗi mục giữ một bảng drawing riêng và dùng lại qua các frame. Drawing không được xoá mỗi frame, chỉ ẩn.
+- `Remove`, `Clear` và `Destroy` gỡ toàn bộ drawing và Highlight của mục.
+- Drawing do `NewDrawing` tạo được gỡ khi `Destroy`.
+
+## Singleton
+
+Thư viện ghi instance đang chạy vào `getgenv().TokaiESP`. Khi nạp lại, bản cũ được `Destroy` trước rồi mới nạp bản mới. Nếu không có `getgenv`, dùng `_G`.
+
+## Lỗi trong hook
+
+Hook lỗi không làm dừng vòng lặp. Lỗi được gửi qua `OnError`, mỗi hook chỉ báo một lần. Nếu không gán `OnError`, lỗi được `warn` một lần, trừ khi `ESP.Quiet` là true.
+
+
+---
+
+
+# FAQ
+
+## Không thấy gì trên màn hình
+
+Kiểm tra lần lượt:
+
+1. `ESP.Enabled` có là `true` không.
+2. Có ít nhất một cờ hiển thị đang bật: `Box`, `Name`, `HealthBar`, `Tracer`, `Skeleton`, `Chams`.
+3. Khoảng cách: `MaxDistance` cho player, `ObjectMaxDistance` cho object. Thử tăng lên để kiểm tra.
+4. `Filter` có trả về `false` không.
+5. Nhóm có đang bị tắt không. Xem `ESP.Groups`.
+6. Mục có model và có part gốc không.
+7. Executor có `Drawing` không.
+
+## Hook báo lỗi
+
+Gán `OnError` để xem nội dung lỗi:
 
 ```lua
-local ESP = loadstring(readfile("Tokaihub_ESP.lua"))()
-ESP.GetRoot = function(model) return model:FindFirstChild("HumanoidRootPart") end
-ESP.FormatDistance = function(studs) return string.format("%dm", math.floor(studs * 0.28)) end
-ESP.OnError = function(msg) warn("[ESP] " .. tostring(msg)) end
-ESP:Add(workspace:FindFirstChild("Dummy"), { Name = "Dummy", Settings = { HeadDot = true } })
+ESP.OnError = function(message)
+    warn("[ESP] " .. tostring(message))
+end
 ```
+
+Mỗi hook chỉ báo một lần, nên sau lần đầu sẽ không còn thông báo lặp lại. Lỗi trong vẽ một mục được báo kèm tên mục.
+
+## Box sai kích thước
+
+- Model quá to: kẹp bằng `MaxBoxSize`.
+- Bounding box của model không đúng: gán `GetBounds`, hoặc dùng `Size` với `BoxShift` khi `Add`.
+- Object nhỏ hoặc không có kích thước: dùng `Size`.
+
+## Không có xương
+
+Skeleton lấy từ Motor6D. Model không có Motor6D thì xương trống. Gán `GetBones` để trả về các cặp part tự chọn.
+
+## Không có head dot
+
+Head dot cần một part tên `Head` trong model. Model không có part này thì không vẽ.
+
+## Chams không hiện
+
+- Kiểm tra `Chams = true`.
+- Với `ChamsStyle = "Highlight"`, executor phải hỗ trợ Highlight.
+- Chams đặt trong folder `TokaiChams`. Nếu executor không có `gethui`, folder nằm trong `CoreGui`.
+
+## FPS thấp
+
+Thử theo thứ tự:
+
+1. Đặt `RefreshRate` lên 0.05 hoặc 0.1.
+2. Bật `Throttle`, tăng `ThrottleStep` lên 3 hoặc 4.
+3. Đặt `NearestLimit` về 10 đến 20.
+4. Tắt những thứ tốn nhất: `ChamsStyle = "Quad"` với R15, `Skeleton`, `ChinaHat`, `Box3D`.
+5. Đổi `UpdateMode` sang `"Heartbeat"` nếu không cần đồng bộ với render.
+
+## Config lưu ở đâu
+
+`SaveConfig(name)` ghi file `<ConfigPrefix><name>.json` vào thư mục workspace của executor, mặc định là `TokaiESP_<name>.json`. Cần `writefile`. `LoadConfig` đọc lại file này, cần `readfile`. Đổi `ESP.ConfigPrefix` để đặt tên khác.
+
+## Nạp từ GitHub báo lỗi
+
+- Executor có thể chặn `HttpGet`. Dùng cách nạp từ file local.
+- Repo phải là public. Repo private thì `HttpGet` không đọc được.
+- Kiểm tra lại nhánh và đường dẫn file trong link raw.
+
+## Có kiểm tra tường (wall check) không
+
+Không có sẵn trong thư viện. Nếu cần, viết điều kiện riêng bằng `Filter` hoặc `IsEnabled`, dùng `Workspace:Raycast` từ camera tới mục.
+
+## Có team và friends không
+
+Không có sẵn. Dùng `Filter` hoặc `GetColor` để tự xử lý theo logic của game.
+
+## Có chạy trên mobile không
+
+Chưa kiểm tra.
+
+## Báo lỗi như thế nào
+
+Gửi kèm: tên executor, phiên bản thư viện (`ESP.Version`), đoạn code gây lỗi, và nội dung lỗi từ `OnError` hoặc dòng `warn` có tiền tố `[絶対空眼Tokaihub]`.

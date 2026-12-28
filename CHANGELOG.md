@@ -2,6 +2,19 @@
 
 Thay đổi của `Tokaihub_ESP.lua`. Phiên bản theo semver.
 
+## [0.10.0] - 2026-12-28
+
+### Thêm
+- `WidthBoundary` (mặc định 1.5): với player, chiều rộng box không nhỏ hơn chiều cao chia cho giá trị này. Lấy từ Exunys.
+- `ESP.ConfigPrefix` (mặc định `TokaiESP_`): tiền tố tên file cho `SaveConfig` và `LoadConfig`. Lấy từ Path trong DeveloperSettings của Exunys.
+
+### Không làm
+- `HealthColorBlue` của Exunys: trùng với `HealthyColor`. Muốn màu máu đầy có kênh xanh dương thì gán `HealthyColor` là đủ.
+- `SkeletonR6HeightModifier`, `CachePositions`, `UnwrapOnCharacterAbsence` của Exunys: không cần với cách lấy xương và cập nhật của lib này.
+- `Restart` của Exunys: dùng `Clear` rồi thêm lại.
+- `ChamsOutlineThickness`, `TracerStyle`, `SnaplineStyle` của esp_lua: khai báo nhưng code của file đó không dùng.
+- Chưa chạy thử trong Roblox runtime.
+
 ## [0.9.1] - 2026-12-27
 
 ### Đổi

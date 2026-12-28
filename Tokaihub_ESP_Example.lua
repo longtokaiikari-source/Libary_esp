@@ -7,6 +7,7 @@ local ESP = loadstring(readfile("Tokaihub_ESP.lua"))()
 
 -- ===== bật các phần cần dùng =====
 ESP.Config.Box = true
+ESP.Config.WidthBoundary = 1.5
 ESP.Config.BoxStyle = "Corner"          -- "Full" | "Corner" | "ThreeD" | "Quad"
 ESP.Config.BoxOutline = true
 ESP.Config.OutlineColor = Color3.fromRGB(0, 0, 0)   -- viền chung
@@ -140,5 +141,6 @@ UIS.InputBegan:Connect(function(input, gameProcessed)
 end)
 
 -- lưu config ra TokaiESP_main.json, tải lại khi chạy lần sau
+-- ESP.ConfigPrefix = "Tokai/"          -- đổi tiền tố tên file config
 -- ESP:SaveConfig("main")
 -- ESP:LoadConfig("main")
