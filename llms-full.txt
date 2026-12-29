@@ -1,7 +1,7 @@
 
 # Tài liệu Tokaihub ESP
 
-Thư viện ESP một file cho executor Roblox. Phiên bản 0.10.0.
+Thư viện ESP một file cho executor Roblox. Phiên bản 0.11.0.
 
 Đọc theo thứ tự này nếu lần đầu dùng:
 
@@ -14,7 +14,7 @@ Thư viện ESP một file cho executor Roblox. Phiên bản 0.10.0.
 | Trang | Nội dung |
 |---|---|
 | [getting-started.md](docs/getting-started.md) | Yêu cầu, nạp thư viện, ESP đầu tiên, bật tắt và dọn |
-| [config.md](docs/config.md) | 106 key của `ESP.Config` theo nhóm |
+| [config.md](docs/config.md) | 107 key của `ESP.Config` theo nhóm |
 | [api.md](docs/api.md) | Hàm, opts của Add, AddListener và AddEntities, các field |
 | [hooks.md](docs/hooks.md) | 18 hook và callback theo từng mục |
 | [examples.md](docs/examples.md) | 11 ví dụ có thể chép dùng |
@@ -167,6 +167,7 @@ Thứ tự đè, từ cao xuống thấp:
 | `BoxFillSameColor` | `true` | Nền box dùng cùng màu với viền. |
 | `BoxFillRainbow` | `false` | Nền box đổi màu cầu vồng. |
 | `CornerRatio` | `0.2` | Độ dài góc của BoxStyle Corner, theo tỉ lệ cạnh box. |
+| `CornerLength` | `0` | Độ dài góc khi BoxStyle là Corner, tính bằng px, theo công thức của Exunys: theo chiều cao box, kẹp trong khoảng 2 đến max(CornerLength, 20). Góc đứng dài 1.5 lần. 0 là dùng CornerRatio. |
 | `Box3D` | `false` | Vẽ thêm khung 3D gồm 12 cạnh. |
 | `WidthBoundary` | `1.5` | Với player, chiều rộng box không nhỏ hơn chiều cao chia cho giá trị này. Giá trị nhỏ hơn thì box rộng hơn. 0 là tắt. |
 
@@ -184,12 +185,12 @@ Thứ tự đè, từ cao xuống thấp:
 
 | Key | Mặc định | Ý nghĩa |
 |---|---|---|
-| `HealthBar` | `true` | Vẽ thanh máu. |
+| `HealthBar` | `true` | Vẽ thanh máu. Chỉ hiện với player, mục có Humanoid, hoặc khi đã gán GetHealth. |
 | `HealthSide` | `"Left"` | Vị trí thanh máu: Left, Right, Top hoặc Bottom. |
 | `HealthOffset` | `5` | Khoảng cách từ thanh máu tới box, tính bằng px. |
 | `HealthBarThickness` | `2` | Độ dày phần máu, tính bằng px. |
 | `HealthBarTransparency` | `1` | Độ đặc của thanh máu, kiểu Drawing. |
-| `HealthText` | `false` | Hiện số máu bên cạnh thanh máu. |
+| `HealthText` | `false` | Hiện số máu bên cạnh thanh máu. Cùng điều kiện với HealthBar. |
 | `HealthSuffix` | `""` | Chuỗi thêm sau số máu, ví dụ " HP". |
 | `HealthTextColor` | `Color3.fromRGB(0, 255, 0)` | Màu chữ số máu. |
 | `HealthyColor` | `Color3.fromRGB(0, 255, 0)` | Màu thanh máu khi đầy. |
@@ -270,7 +271,7 @@ Thứ tự đè, từ cao xuống thấp:
 | `ChamsStyle` | `"Highlight"` | Highlight (dùng Highlight của Roblox) hoặc Quad (vẽ từng part bằng hộp). |
 | `ChamsFilled` | `false` | Khi ChamsStyle là Quad: tô mặt thay vì chỉ vẽ cạnh. |
 | `ChamsThickness` | `1` | Độ dày cạnh khi ChamsStyle là Quad. |
-| `ChamsHealthColor` | `false` | Fill chams đổi theo máu. |
+| `ChamsHealthColor` | `false` | Fill chams đổi theo máu. Cùng điều kiện với HealthBar. |
 
 ### Mờ dần
 
@@ -283,7 +284,7 @@ Thứ tự đè, từ cao xuống thấp:
 
 | Key | Mặc định | Ý nghĩa |
 |---|---|---|
-| `OutlineColor` | `Color3.fromRGB(0, 0, 0)` | Màu viền chung: box, tracer, mũi tên, head dot, nền thanh máu. |
+| `OutlineColor` | `Color3.fromRGB(0, 0, 0)` | Màu viền chung: box, tracer, mũi tên, head dot, nền thanh máu, và viền chữ. |
 | `Thickness` | `1` | Độ dày nét chung, tính bằng px. |
 | `TextSize` | `13` | Cỡ chữ, tính bằng px. |
 | `Font` | `(Drawing.Fonts and (Drawing.Fonts.Plex or Drawing.Fonts.UI)) or 0` | Font chữ của Drawing, là một số. Mặc định là Plex nếu executor có, không thì UI. |
@@ -365,7 +366,7 @@ Các field trong bảng `GetInfo` trả về:
 | `ESP.UpdateMode` | Sự kiện cập nhật hiện tại |
 | `ESP.Quiet` | `true` thì không `warn`. Lỗi vẫn gửi qua `OnError` |
 | `ESP.ConfigPrefix` | Tiền tố tên file khi `SaveConfig` và `LoadConfig`, mặc định `"TokaiESP_"` |
-| `ESP.Version` | Phiên bản thư viện, hiện là `"0.10.0"` |
+| `ESP.Version` | Phiên bản thư viện, hiện là `"0.11.0"` |
 
 ## Opts của Add
 
@@ -417,7 +418,7 @@ Hook là hàm bạn gán lên bảng `ESP`. Thư viện gọi hook đúng lúc �
 | `GetRoot` | khi chọn root | `(model)` | BasePart hoặc `nil` | HumanoidRootPart, rồi PrimaryPart, rồi BasePart đầu tiên |
 | `GetBounds` | khi tính box | `(model)` | `CFrame, Vector3` hoặc `nil` | bounding box của model |
 | `GetBones` | khi quét xương | `(model)` | `{ {BasePart, BasePart}, ... }` hoặc `nil` | các Motor6D của model |
-| `GetHealth` | mỗi frame | `(model)` | `hp, maxhp` | Humanoid, không có thì `100, 100` |
+| `GetHealth` | mỗi frame | `(model)` | `hp, maxhp` | Humanoid. Không có Humanoid thì không hiện thanh máu, trừ khi gán hook này |
 | `GetWeapon` | khi cần tên weapon | `(model)` | string hoặc `nil` | Tool đang cầm |
 | `GetArmor` | khi ArmorBar bật | `(model)` | `value, max` hoặc `nil` | attribute hoặc NumberValue tên `Armor` |
 | `GetColor` | khi chọn màu | `(model, player)` | Color3 hoặc `nil` | đứng sau màu riêng của mục |
@@ -480,7 +481,7 @@ ESP.GetWeapon = function(model)
 end
 ```
 
-Nếu game lưu máu ở chỗ khác Humanoid, `GetHealth` là chỗ duy nhất cần sửa. Thanh máu, chữ máu và điều kiện chết đều đọc từ đây.
+Nếu game lưu máu ở chỗ khác Humanoid, `GetHealth` là chỗ duy nhất cần sửa. Thanh máu, chữ máu và điều kiện chết đều đọc từ đây. Mục không có Humanoid chỉ hiện thanh máu khi đã gán `GetHealth`, giống Exunys.
 
 ## Màu và chữ
 
@@ -865,6 +866,10 @@ end
 ```
 
 Mỗi hook chỉ báo một lần, nên sau lần đầu sẽ không còn thông báo lặp lại. Lỗi trong vẽ một mục được báo kèm tên mục.
+
+## Thanh máu không hiện trên object
+
+Thanh máu và chữ máu chỉ hiện với player, mục có Humanoid, hoặc khi đã gán `GetHealth`. Object không có Humanoid không có máu để vẽ. Muốn hiện thì gán `GetHealth` trả về giá trị của object đó.
 
 ## Box sai kích thước
 

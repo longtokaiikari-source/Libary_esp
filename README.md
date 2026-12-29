@@ -5,7 +5,7 @@
 
 Thư viện ESP một file cho executor Roblox
 
-![version](https://img.shields.io/badge/version-0.10.0-blue)
+![version](https://img.shields.io/badge/version-0.11.0-blue)
 ![platform](https://img.shields.io/badge/platform-Roblox%20executor-red)
 ![status](https://img.shields.io/badge/status-untested%20at%20runtime-orange)
 ![license](https://img.shields.io/badge/license-not%20set-lightgrey)
@@ -82,7 +82,7 @@ Nạp lại script khi đang chạy sẽ tự huỷ bản cũ.
 | Tài liệu | Nội dung |
 |---|---|
 | [Bắt đầu](docs/getting-started.md) | Yêu cầu, cách nạp, ESP đầu tiên |
-| [Config](docs/config.md) | 106 key, mặc định và ý nghĩa |
+| [Config](docs/config.md) | 107 key, mặc định và ý nghĩa |
 | [API](docs/api.md) | Các hàm, opts, field |
 | [Hook](docs/hooks.md) | 18 hook và callback theo mục |
 | [Ví dụ](docs/examples.md) | 11 đoạn code mẫu |

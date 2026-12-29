@@ -1,6 +1,6 @@
 # Tokaihub ESP
 
-> Thư viện ESP một file cho executor Roblox, dùng Drawing và Highlight. Phiên bản 0.10.0. Chưa chạy thử trong Roblox runtime.
+> Thư viện ESP một file cho executor Roblox, dùng Drawing và Highlight. Phiên bản 0.11.0. Chưa chạy thử trong Roblox runtime.
 
 ## Đọc trước
 
@@ -10,7 +10,7 @@
 ## Tài liệu chi tiết
 
 - [Bắt đầu](docs/getting-started.md): yêu cầu, cách nạp, ESP đầu tiên.
-- [Config](docs/config.md): 106 key của ESP.Config.
+- [Config](docs/config.md): 107 key của ESP.Config.
 - [API](docs/api.md): hàm, opts, field.
 - [Hook](docs/hooks.md): 18 hook và callback theo mục.
 - [Ví dụ](docs/examples.md): 11 đoạn code mẫu.

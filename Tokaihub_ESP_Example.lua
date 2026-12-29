@@ -9,6 +9,7 @@ local ESP = loadstring(readfile("Tokaihub_ESP.lua"))()
 ESP.Config.Box = true
 ESP.Config.WidthBoundary = 1.5
 ESP.Config.BoxStyle = "Corner"          -- "Full" | "Corner" | "ThreeD" | "Quad"
+ESP.Config.CornerLength = 14
 ESP.Config.BoxOutline = true
 ESP.Config.OutlineColor = Color3.fromRGB(0, 0, 0)   -- viền chung
 ESP.Config.RainbowOutline = false       -- true thì viền đổi cầu vồng

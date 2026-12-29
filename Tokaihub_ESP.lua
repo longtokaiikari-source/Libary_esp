@@ -35,7 +35,7 @@ local UPDATE_MODES = { RenderStepped = true, Heartbeat = true, Stepped = true }
 
 local Tokai = {}
 Tokai.Name = "絶対空眼Tokaihub"
-Tokai.Version = "0.10.0"
+Tokai.Version = "0.11.0"
 Tokai.Enabled = true
 Tokai.Destroyed = false
 Tokai.UpdateMode = "RenderStepped"
@@ -75,6 +75,7 @@ Tokai.Config = {
 	BoxFillSameColor = true,
 	BoxFillRainbow = false,
 	CornerRatio = 0.2,
+	CornerLength = 0,
 	Box3D = false,
 
 	WidthBoundary = 1.5,
@@ -164,11 +165,12 @@ Tokai.Config = {
 Tokai.GetCharacter = function(player)
 	return player.Character
 end
-Tokai.GetHealth = function(model)
+local function defaultGetHealth(model)
 	local hum = model:FindFirstChildOfClass("Humanoid")
 	if hum then return hum.Health, hum.MaxHealth end
 	return 100, 100
 end
+Tokai.GetHealth = defaultGetHealth
 Tokai.GetWeapon = function(model)
 	local tool = model:FindFirstChildOfClass("Tool")
 	return tool and tool.Name or nil
@@ -233,6 +235,15 @@ local function opt(t, key)
 	return Tokai.Config[key]
 end
 
+local function rainbowColor()
+	return Color3.fromHSV((os.clock() * Tokai.Config.RainbowSpeed) % 1, 1, 1)
+end
+
+local function outlineColor()
+	if Tokai.Config.RainbowOutline then return rainbowColor() end
+	return Tokai.Config.OutlineColor
+end
+
 local function getDrawing(t, key, kind)
 	local d = t.draw[key]
 	if not d then
@@ -268,6 +279,7 @@ local function stackText(t, prefix, lines, x, y, step, color, font, size, bold, 
 			Color = col,
 			Center = true,
 			Outline = outline,
+			OutlineColor = outlineColor(),
 			Font = font,
 		}
 		paint(getDrawing(t, prefix .. i, "Text"), props, opacity)
@@ -470,14 +482,6 @@ local function healthLerp(t, pct)
 	return opt(t, "DyingColor"):Lerp(opt(t, "HealthyColor"), pct)
 end
 
-local function rainbowColor()
-	return Color3.fromHSV((os.clock() * Tokai.Config.RainbowSpeed) % 1, 1, 1)
-end
-
-local function outlineColor()
-	if Tokai.Config.RainbowOutline then return rainbowColor() end
-	return Tokai.Config.OutlineColor
-end
 
 local function colorFor(t, part)
 	if Tokai.Highlighted ~= nil and t.key == Tokai.Highlighted then
@@ -521,6 +525,12 @@ local function tracerOrigin(mode, vp)
 	if mode == "Middle" or mode == "Center" then return vp * 0.5 end
 	if mode == "Top" then return Vector2.new(vp.X * 0.5, 0) end
 	return Vector2.new(vp.X * 0.5, vp.Y)
+end
+
+local function hasHealth(t)
+	if t.player then return true end
+	if Tokai.GetHealth ~= nil and Tokai.GetHealth ~= defaultGetHealth then return true end
+	return t.model ~= nil and t.model:FindFirstChildOfClass("Humanoid") ~= nil
 end
 
 local function weaponOf(t)
@@ -600,7 +610,7 @@ local function drawArrow(t, cam, pos, color, ts, font)
 			Text = t.name,
 			Position = p - dir * (size + 14),
 			Size = ts, Color = color, Center = true,
-			Outline = opt(t, "TextOutline"), Font = font,
+			Outline = opt(t, "TextOutline"), OutlineColor = outlineColor(), Font = font,
 		}, opt(t, "TextTransparency"))
 	end
 end
@@ -608,8 +618,16 @@ end
 local function drawCorners(t, minX, minY, maxX, maxY, color, thick, outlineOn)
 	local ratio = opt(t, "CornerRatio")
 	local bop = opt(t, "BoxTransparency")
-	local cw = (maxX - minX) * ratio
-	local ch = (maxY - minY) * ratio
+	local cl = opt(t, "CornerLength")
+	local cw, ch
+	if cl > 0 then
+		local len = math.clamp((maxY - minY) - 3, 2, math.max(cl, 20))
+		cw = len
+		ch = len * 1.5
+	else
+		cw = (maxX - minX) * ratio
+		ch = (maxY - minY) * ratio
+	end
 	local segs = {
 		{ Vector2.new(minX, minY), Vector2.new(minX + cw, minY) },
 		{ Vector2.new(minX, minY), Vector2.new(minX, minY + ch) },
@@ -723,7 +741,7 @@ local function draw2D(t, cam, info, colors, minX, minY, maxX, maxY, ts, font, th
 
 	if horizontal then
 		local by = (side == "Top") and (minY - hOff) or (maxY + hOff)
-		if opt(t, "HealthBar") then
+		if opt(t, "HealthBar") and hasHealth(t) then
 			paint(getDrawing(t, "hpBg", "Square"), {
 				Position = Vector2.new(minX - 1, by - 1), Size = Vector2.new(w + 2, hbt + 2),
 				Color = outlineColor(), Filled = true,
@@ -736,7 +754,7 @@ local function draw2D(t, cam, info, colors, minX, minY, maxX, maxY, ts, font, th
 		tx, ty = maxX + 4, by
 	else
 		local bx = (side == "Right") and (maxX + hOff) or (minX - hOff)
-		if opt(t, "HealthBar") then
+		if opt(t, "HealthBar") and hasHealth(t) then
 			paint(getDrawing(t, "hpBg", "Square"), {
 				Position = Vector2.new(bx - hbt * 0.5 - 1, minY - 1), Size = Vector2.new(hbt + 2, h + 2),
 				Color = outlineColor(), Filled = true,
@@ -749,12 +767,12 @@ local function draw2D(t, cam, info, colors, minX, minY, maxX, maxY, ts, font, th
 		tx = (side == "Right") and (bx + 4) or (bx - 4)
 		ty = minY + h * (1 - pct)
 	end
-	if opt(t, "HealthText") then
+	if opt(t, "HealthText") and hasHealth(t) then
 		paint(getDrawing(t, "hpText", "Text"), {
 			Text = tostring(math.floor(hp)) .. tostring(opt(t, "HealthSuffix")),
 			Position = Vector2.new(tx, ty - tsz * 0.5),
 			Size = tsz - 2, Color = opt(t, "HealthTextColor"),
-			Center = true, Outline = outline, Font = font,
+			Center = true, Outline = outline, OutlineColor = outlineColor(), Font = font,
 		}, top_)
 	end
 
@@ -802,7 +820,7 @@ local function draw2D(t, cam, info, colors, minX, minY, maxX, maxY, ts, font, th
 			Text = weapon,
 			Position = Vector2.new(maxX + 6, minY + h * 0.5 - tsz * 0.5),
 			Size = tsz - 1, Color = colors.bottom,
-			Center = false, Outline = outline, Font = font,
+			Center = false, Outline = outline, OutlineColor = outlineColor(), Font = font,
 		}, top_)
 	end
 
@@ -980,7 +998,7 @@ local function drawLabel(t, cam, info, colors, ts, font)
 
 	paint(getDrawing(t, "label", "Text"), {
 		Text = text, Position = Vector2.new(p.X, p.Y), Size = ts, Color = colors.text,
-		Center = true, Outline = opt(t, "TextOutline"), Font = font,
+		Center = true, Outline = opt(t, "TextOutline"), OutlineColor = outlineColor(), Font = font,
 	}, opt(t, "TextTransparency"))
 end
 
@@ -1004,7 +1022,7 @@ local function drawTarget(t, cam, info)
 
 	local pct = math.clamp(info.hp / info.maxhp, 0, 1)
 	local fillOverride = nil
-	if opt(t, "ChamsHealthColor") then
+	if opt(t, "ChamsHealthColor") and hasHealth(t) then
 		fillOverride = healthLerp(t, pct)
 	elseif opt(t, "RainbowChams") then
 		fillOverride = rainbowColor()

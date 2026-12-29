@@ -2,6 +2,15 @@
 
 Thay đổi của `Tokaihub_ESP.lua`. Phiên bản theo semver.
 
+## [0.11.0] - 2026-12-28
+
+### Thêm
+- `CornerLength` (mặc định 0): độ dài góc của BoxStyle Corner theo công thức của Exunys, tính bằng px. 0 thì dùng `CornerRatio`.
+- Viền chữ lấy màu từ `OutlineColor`, và đổi cầu vồng khi bật `RainbowOutline`. Lấy từ Exunys.
+
+### Đổi
+- Thanh máu, chữ máu và chams theo máu chỉ hiện với player, mục có Humanoid, hoặc khi đã gán `GetHealth`. Trước đây object không có Humanoid hiện thanh máu đầy. Hành vi này lấy từ Exunys.
+
 ## [0.10.0] - 2026-12-28
 
 ### Thêm
