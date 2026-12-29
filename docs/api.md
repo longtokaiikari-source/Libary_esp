@@ -72,7 +72,7 @@ Các field trong bảng `GetInfo` trả về:
 | `ESP.UpdateMode` | Sự kiện cập nhật hiện tại |
 | `ESP.Quiet` | `true` thì không `warn`. Lỗi vẫn gửi qua `OnError` |
 | `ESP.ConfigPrefix` | Tiền tố tên file khi `SaveConfig` và `LoadConfig`, mặc định `"TokaiESP_"` |
-| `ESP.Version` | Phiên bản thư viện, hiện là `"0.10.0"` |
+| `ESP.Version` | Phiên bản thư viện, hiện là `"0.11.0"` |
 
 ## Opts của Add
 

@@ -1,7 +1,7 @@
 
 # Tài liệu Tokaihub ESP
 
-Thư viện ESP một file cho executor Roblox. Phiên bản 0.10.0.
+Thư viện ESP một file cho executor Roblox. Phiên bản 0.11.0.
 
 Đọc theo thứ tự này nếu lần đầu dùng:
 
@@ -14,7 +14,7 @@ Thư viện ESP một file cho executor Roblox. Phiên bản 0.10.0.
 | Trang | Nội dung |
 |---|---|
 | [getting-started.md](getting-started.md) | Yêu cầu, nạp thư viện, ESP đầu tiên, bật tắt và dọn |
-| [config.md](config.md) | 106 key của `ESP.Config` theo nhóm |
+| [config.md](config.md) | 107 key của `ESP.Config` theo nhóm |
 | [api.md](api.md) | Hàm, opts của Add, AddListener và AddEntities, các field |
 | [hooks.md](hooks.md) | 18 hook và callback theo từng mục |
 | [examples.md](examples.md) | 11 ví dụ có thể chép dùng |

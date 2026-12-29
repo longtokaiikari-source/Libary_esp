@@ -25,6 +25,10 @@ end
 
 Mỗi hook chỉ báo một lần, nên sau lần đầu sẽ không còn thông báo lặp lại. Lỗi trong vẽ một mục được báo kèm tên mục.
 
+## Thanh máu không hiện trên object
+
+Thanh máu và chữ máu chỉ hiện với player, mục có Humanoid, hoặc khi đã gán `GetHealth`. Object không có Humanoid không có máu để vẽ. Muốn hiện thì gán `GetHealth` trả về giá trị của object đó.
+
 ## Box sai kích thước
 
 - Model quá to: kẹp bằng `MaxBoxSize`.

@@ -67,6 +67,7 @@ Thứ tự đè, từ cao xuống thấp:
 | `BoxFillSameColor` | `true` | Nền box dùng cùng màu với viền. |
 | `BoxFillRainbow` | `false` | Nền box đổi màu cầu vồng. |
 | `CornerRatio` | `0.2` | Độ dài góc của BoxStyle Corner, theo tỉ lệ cạnh box. |
+| `CornerLength` | `0` | Độ dài góc khi BoxStyle là Corner, tính bằng px, theo công thức của Exunys: theo chiều cao box, kẹp trong khoảng 2 đến max(CornerLength, 20). Góc đứng dài 1.5 lần. 0 là dùng CornerRatio. |
 | `Box3D` | `false` | Vẽ thêm khung 3D gồm 12 cạnh. |
 | `WidthBoundary` | `1.5` | Với player, chiều rộng box không nhỏ hơn chiều cao chia cho giá trị này. Giá trị nhỏ hơn thì box rộng hơn. 0 là tắt. |
 
@@ -84,12 +85,12 @@ Thứ tự đè, từ cao xuống thấp:
 
 | Key | Mặc định | Ý nghĩa |
 |---|---|---|
-| `HealthBar` | `true` | Vẽ thanh máu. |
+| `HealthBar` | `true` | Vẽ thanh máu. Chỉ hiện với player, mục có Humanoid, hoặc khi đã gán GetHealth. |
 | `HealthSide` | `"Left"` | Vị trí thanh máu: Left, Right, Top hoặc Bottom. |
 | `HealthOffset` | `5` | Khoảng cách từ thanh máu tới box, tính bằng px. |
 | `HealthBarThickness` | `2` | Độ dày phần máu, tính bằng px. |
 | `HealthBarTransparency` | `1` | Độ đặc của thanh máu, kiểu Drawing. |
-| `HealthText` | `false` | Hiện số máu bên cạnh thanh máu. |
+| `HealthText` | `false` | Hiện số máu bên cạnh thanh máu. Cùng điều kiện với HealthBar. |
 | `HealthSuffix` | `""` | Chuỗi thêm sau số máu, ví dụ " HP". |
 | `HealthTextColor` | `Color3.fromRGB(0, 255, 0)` | Màu chữ số máu. |
 | `HealthyColor` | `Color3.fromRGB(0, 255, 0)` | Màu thanh máu khi đầy. |
@@ -170,7 +171,7 @@ Thứ tự đè, từ cao xuống thấp:
 | `ChamsStyle` | `"Highlight"` | Highlight (dùng Highlight của Roblox) hoặc Quad (vẽ từng part bằng hộp). |
 | `ChamsFilled` | `false` | Khi ChamsStyle là Quad: tô mặt thay vì chỉ vẽ cạnh. |
 | `ChamsThickness` | `1` | Độ dày cạnh khi ChamsStyle là Quad. |
-| `ChamsHealthColor` | `false` | Fill chams đổi theo máu. |
+| `ChamsHealthColor` | `false` | Fill chams đổi theo máu. Cùng điều kiện với HealthBar. |
 
 ### Mờ dần
 
@@ -183,7 +184,7 @@ Thứ tự đè, từ cao xuống thấp:
 
 | Key | Mặc định | Ý nghĩa |
 |---|---|---|
-| `OutlineColor` | `Color3.fromRGB(0, 0, 0)` | Màu viền chung: box, tracer, mũi tên, head dot, nền thanh máu. |
+| `OutlineColor` | `Color3.fromRGB(0, 0, 0)` | Màu viền chung: box, tracer, mũi tên, head dot, nền thanh máu, và viền chữ. |
 | `Thickness` | `1` | Độ dày nét chung, tính bằng px. |
 | `TextSize` | `13` | Cỡ chữ, tính bằng px. |
 | `Font` | `(Drawing.Fonts and (Drawing.Fonts.Plex or Drawing.Fonts.UI)) or 0` | Font chữ của Drawing, là một số. Mặc định là Plex nếu executor có, không thì UI. |

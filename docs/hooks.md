@@ -10,7 +10,7 @@ Hook là hàm bạn gán lên bảng `ESP`. Thư viện gọi hook đúng lúc �
 | `GetRoot` | khi chọn root | `(model)` | BasePart hoặc `nil` | HumanoidRootPart, rồi PrimaryPart, rồi BasePart đầu tiên |
 | `GetBounds` | khi tính box | `(model)` | `CFrame, Vector3` hoặc `nil` | bounding box của model |
 | `GetBones` | khi quét xương | `(model)` | `{ {BasePart, BasePart}, ... }` hoặc `nil` | các Motor6D của model |
-| `GetHealth` | mỗi frame | `(model)` | `hp, maxhp` | Humanoid, không có thì `100, 100` |
+| `GetHealth` | mỗi frame | `(model)` | `hp, maxhp` | Humanoid. Không có Humanoid thì không hiện thanh máu, trừ khi gán hook này |
 | `GetWeapon` | khi cần tên weapon | `(model)` | string hoặc `nil` | Tool đang cầm |
 | `GetArmor` | khi ArmorBar bật | `(model)` | `value, max` hoặc `nil` | attribute hoặc NumberValue tên `Armor` |
 | `GetColor` | khi chọn màu | `(model, player)` | Color3 hoặc `nil` | đứng sau màu riêng của mục |
@@ -73,7 +73,7 @@ ESP.GetWeapon = function(model)
 end
 ```
 
-Nếu game lưu máu ở chỗ khác Humanoid, `GetHealth` là chỗ duy nhất cần sửa. Thanh máu, chữ máu và điều kiện chết đều đọc từ đây.
+Nếu game lưu máu ở chỗ khác Humanoid, `GetHealth` là chỗ duy nhất cần sửa. Thanh máu, chữ máu và điều kiện chết đều đọc từ đây. Mục không có Humanoid chỉ hiện thanh máu khi đã gán `GetHealth`, giống Exunys.
 
 ## Màu và chữ
 
