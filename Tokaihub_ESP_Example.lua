@@ -1,8 +1,6 @@
 -- Tokaihub_ESP_Example.lua
 -- Đặt cạnh Tokaihub_ESP.lua trong thư mục workspace của executor.
 
-local UIS = game:GetService("UserInputService")
-
 local ESP = loadstring(readfile("Tokaihub_ESP.lua"))()
 
 -- ===== bật các phần cần dùng =====
@@ -134,12 +132,7 @@ ESP:Add(workspace:FindFirstChild("Dummy"), {
 -- ESP:SetUpdateMode("Heartbeat")           -- RenderStepped | Heartbeat | Stepped
 -- local info = ESP:GetInfo(game.Players:GetPlayers()[2])   -- dữ liệu frame gần nhất
 
-UIS.InputBegan:Connect(function(input, gameProcessed)
-	if gameProcessed then return end
-	if input.KeyCode == Enum.KeyCode.Insert then
-		ESP:Enable(not ESP.Enabled)
-	end
-end)
+ESP.ToggleKey = Enum.KeyCode.Insert
 
 -- lưu config ra TokaiESP_main.json, tải lại khi chạy lần sau
 -- ESP.ConfigPrefix = "Tokai/"          -- đổi tiền tố tên file config

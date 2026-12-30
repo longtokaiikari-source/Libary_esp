@@ -2,6 +2,19 @@
 
 Thay đổi của `Tokaihub_ESP.lua`. Phiên bản theo semver.
 
+## [0.12.0] - 2026-12-28
+
+### Thêm
+- `ESP.ToggleKey` (mặc định `nil`): phím bật hoặc tắt ESP, ví dụ `Enum.KeyCode.Insert`. Ý tưởng lấy từ MinimizeKey của esp_lua.txt, áp cho ESP thay vì menu.
+
+### Không làm
+- Đã kiểm tra lại toàn bộ esp_lua.txt và ESP_lua__1_.txt. Không còn tính năng nào khác chưa port, ngoài các mục đã ghi ở 0.10.0 và 0.11.0.
+- Team, wall check, crosshair, radar, FOV: đã bỏ theo yêu cầu, cũng không có trong các file này dưới dạng dùng được.
+- `ChamsOccludedColor` và `DepthMode = Occluded`: đều là wall check.
+- `TracerStyle`, `SnaplineStyle`, `ChamsOutlineThickness` của esp_lua: khai báo nhưng code không dùng.
+- Không có image, trail hay glow trong các file này.
+- Chưa chạy thử trong Roblox runtime.
+
 ## [0.11.0] - 2026-12-28
 
 ### Thêm

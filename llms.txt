@@ -1,6 +1,6 @@
 # Tokaihub ESP
 
-> Thư viện ESP một file cho executor Roblox, dùng Drawing và Highlight. Phiên bản 0.11.0. Chưa chạy thử trong Roblox runtime.
+> Thư viện ESP một file cho executor Roblox, dùng Drawing và Highlight. Phiên bản 0.12.0. Chưa chạy thử trong Roblox runtime.
 
 ## Đọc trước
 

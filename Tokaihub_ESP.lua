@@ -35,12 +35,13 @@ local UPDATE_MODES = { RenderStepped = true, Heartbeat = true, Stepped = true }
 
 local Tokai = {}
 Tokai.Name = "絶対空眼Tokaihub"
-Tokai.Version = "0.11.0"
+Tokai.Version = "0.12.0"
 Tokai.Enabled = true
 Tokai.Destroyed = false
 Tokai.UpdateMode = "RenderStepped"
 Tokai.Quiet = false
 Tokai.ConfigPrefix = "TokaiESP_"
+Tokai.ToggleKey = nil
 
 Tokai.Config = {
 	MaxDistance = 2000,
@@ -1424,6 +1425,12 @@ local function init()
 	for _, p in ipairs(Players:GetPlayers()) do bindPlayer(p) end
 	track(Players.PlayerAdded:Connect(bindPlayer))
 	track(Players.PlayerRemoving:Connect(function(p) destroyTarget(p) end))
+	track(UIS.InputBegan:Connect(function(input, gameProcessed)
+		if gameProcessed or Tokai.ToggleKey == nil then return end
+		if input.KeyCode == Tokai.ToggleKey then
+			Tokai:Enable(not Tokai.Enabled)
+		end
+	end))
 	bindFrame()
 end
 

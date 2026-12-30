@@ -1,7 +1,7 @@
 
 # Tài liệu Tokaihub ESP
 
-Thư viện ESP một file cho executor Roblox. Phiên bản 0.11.0.
+Thư viện ESP một file cho executor Roblox. Phiên bản 0.12.0.
 
 Đọc theo thứ tự này nếu lần đầu dùng:
 
@@ -85,6 +85,7 @@ ESP:Destroy()
 ```
 
 - `Enable(false)` ẩn mọi thứ nhưng giữ các mục, bật lại là hiện lại.
+- `ESP.ToggleKey = Enum.KeyCode.Insert` bật hoặc tắt ESP bằng phím. Mặc định không có phím.
 - `Destroy()` dừng hẳn, gỡ mọi mục và drawing.
 
 Nạp lại thư viện khi nó đang chạy: bản cũ được `Destroy` tự động, không cần dọn tay.
@@ -365,8 +366,9 @@ Các field trong bảng `GetInfo` trả về:
 | `ESP.Highlighted` | Instance đang được focus |
 | `ESP.UpdateMode` | Sự kiện cập nhật hiện tại |
 | `ESP.Quiet` | `true` thì không `warn`. Lỗi vẫn gửi qua `OnError` |
+| `ESP.ToggleKey` | Phím bật hoặc tắt ESP, ví dụ `Enum.KeyCode.Insert`. Mặc định là `nil`, nghĩa là không có phím tắt |
 | `ESP.ConfigPrefix` | Tiền tố tên file khi `SaveConfig` và `LoadConfig`, mặc định `"TokaiESP_"` |
-| `ESP.Version` | Phiên bản thư viện, hiện là `"0.11.0"` |
+| `ESP.Version` | Phiên bản thư viện, hiện là `"0.12.0"` |
 
 ## Opts của Add
 

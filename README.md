@@ -5,7 +5,7 @@
 
 Thư viện ESP một file cho executor Roblox
 
-![version](https://img.shields.io/badge/version-0.11.0-blue)
+![version](https://img.shields.io/badge/version-0.12.0-blue)
 ![platform](https://img.shields.io/badge/platform-Roblox%20executor-red)
 ![status](https://img.shields.io/badge/status-untested%20at%20runtime-orange)
 ![license](https://img.shields.io/badge/license-not%20set-lightgrey)
