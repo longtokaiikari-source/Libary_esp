@@ -1,7 +1,7 @@
 
 # Tài liệu Tokaihub ESP
 
-Thư viện ESP một file cho executor Roblox. Phiên bản 0.11.0.
+Thư viện ESP một file cho executor Roblox. Phiên bản 0.12.0.
 
 Đọc theo thứ tự này nếu lần đầu dùng:
 

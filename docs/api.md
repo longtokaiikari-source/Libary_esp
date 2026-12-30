@@ -71,8 +71,9 @@ Các field trong bảng `GetInfo` trả về:
 | `ESP.Highlighted` | Instance đang được focus |
 | `ESP.UpdateMode` | Sự kiện cập nhật hiện tại |
 | `ESP.Quiet` | `true` thì không `warn`. Lỗi vẫn gửi qua `OnError` |
+| `ESP.ToggleKey` | Phím bật hoặc tắt ESP, ví dụ `Enum.KeyCode.Insert`. Mặc định là `nil`, nghĩa là không có phím tắt |
 | `ESP.ConfigPrefix` | Tiền tố tên file khi `SaveConfig` và `LoadConfig`, mặc định `"TokaiESP_"` |
-| `ESP.Version` | Phiên bản thư viện, hiện là `"0.11.0"` |
+| `ESP.Version` | Phiên bản thư viện, hiện là `"0.12.0"` |
 
 ## Opts của Add
 

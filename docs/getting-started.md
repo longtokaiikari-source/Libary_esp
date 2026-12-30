@@ -59,6 +59,7 @@ ESP:Destroy()
 ```
 
 - `Enable(false)` ẩn mọi thứ nhưng giữ các mục, bật lại là hiện lại.
+- `ESP.ToggleKey = Enum.KeyCode.Insert` bật hoặc tắt ESP bằng phím. Mặc định không có phím.
 - `Destroy()` dừng hẳn, gỡ mọi mục và drawing.
 
 Nạp lại thư viện khi nó đang chạy: bản cũ được `Destroy` tự động, không cần dọn tay.
